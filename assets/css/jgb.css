@@ -7,11 +7,15 @@
 
 :root {
   /* Colour */
-  --bg:            #000033;
+  --bg:            #018674;
   --bg-dot:        #3333aa;
   --surface:       #c0c0c0;
   --surface-solid: #c0c0c0;
   --surface-2:     #d4d0c8;
+  --win-navy:      #000080;
+  --win-navy-2:    #1084d0;
+  --win-teal:      #018674;
+  --win-cream:     #ffffe1;
   --border:        #808080;
   --border-strong: #404040;
   --bevel-light:   #ffffff;
@@ -27,7 +31,7 @@
   --title-gold:    #ffcc00;
   --link:          #0000ee;
   --link-visited:  #360069;
-  --link-on-dark:  #66ccff;
+  --link-on-dark:  #ffff00;
   --focus:         #ffff00;
 
   /* Spacing scale */
@@ -76,23 +80,11 @@ html {
 
 /* ---------- Background ---------- */
 .parallax-bg {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-color: var(--bg);
-  /* tiled "starfield" made from two offset dot grids */
-  background-image:
-    radial-gradient(var(--bg-dot) 1px, transparent 1.5px),
-    radial-gradient(#ffffff 1px, transparent 1.5px);
-  background-size: 40px 40px, 90px 90px;
-  background-position: 0 0, 17px 31px;
-  z-index: -1;
-  pointer-events: none;
+  display: none;
 }
 
 body {
-  background: transparent !important;
+  background-color: var(--bg) !important;
   color: var(--page-text);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -121,12 +113,12 @@ a {
 }
 
 a:visited {
-  color: #8000ff;
+  color: #ffccff;
 }
 
 a:hover {
-  color: var(--focus);
-  background: #0000aa;
+  color: #ffffff;
+  background: var(--win-navy);
 }
 
 a:active {
@@ -169,11 +161,21 @@ a:active {
   display: block;
   width: 96px;
   height: 96px;
-  background: transparent;
+  padding: 4px;
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 1px 1px 0 #000000;
 }
 
 .side-thumb:hover {
-  background: transparent;
+  background: var(--surface-2);
+}
+
+.side-thumb:active {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  box-shadow: none;
+  padding: 5px 3px 3px 5px;
 }
 
 .side-thumb img {
@@ -191,8 +193,9 @@ a:active {
   top: 50%;
   transform: translateY(-50%);
   padding: 2px 6px;
-  background: #ffffe1;
+  background: var(--win-cream);
   border: 1px solid #000000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
   color: #000000;
   font-family: var(--font-ui);
   font-size: 0.75rem;
@@ -207,7 +210,7 @@ a:active {
 }
 
 .side-thumb:hover img {
-  outline: 2px dotted var(--focus);
+  outline: 1px dotted #000000;
 }
 
 /* ---------- Specs list ---------- */
@@ -216,6 +219,7 @@ a:active {
   padding: 0;
   border: 2px inset #ffffff;
   background: #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
 }
 
 .specs > div {
@@ -266,9 +270,11 @@ a:active {
 .back-btn {
   position: fixed;
   z-index: 100;
-  padding: 0;
-  border: none;
-  background: transparent;
+  padding: 4px;
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  background: var(--surface);
+  box-shadow: 1px 1px 0 #000000;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -300,12 +306,14 @@ a:active {
 
 .mute-btn:hover,
 .back-btn:hover {
-  background: transparent;
+  background: var(--surface-2);
 }
 
 .mute-btn:active,
 .back-btn:active {
-  transform: translate(1px, 1px);
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  box-shadow: none;
+  padding: 5px 3px 3px 5px;
 }
 
 /* ---------- Side socials ---------- */
@@ -326,14 +334,22 @@ a:active {
   justify-content: center;
   width: 48px;
   height: 48px;
-  padding: 0;
-  border: none;
-  background: transparent;
+  padding: 4px;
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  background: var(--surface);
+  box-shadow: 1px 1px 0 #000000;
   text-decoration: none;
 }
 
 .side-social:hover {
-  background: transparent;
+  background: var(--surface-2);
+}
+
+.side-social:active {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  box-shadow: none;
+  padding: 5px 3px 3px 5px;
 }
 
 .side-social img {
@@ -349,8 +365,9 @@ a:active {
   top: 50%;
   transform: translateY(-50%);
   padding: 2px 6px;
-  background: #ffffe1;
+  background: var(--win-cream);
   border: 1px solid #000000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
   color: #000000;
   font-family: var(--font-ui);
   font-size: 0.75rem;
@@ -365,14 +382,14 @@ a:active {
 }
 
 .side-social:hover img {
-  outline: 2px dotted var(--focus);
+  outline: 1px dotted #000000;
 }
 
 /* ---------- Page shell ---------- */
 .page {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0 var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--space-5) var(--space-6);
 }
 
 /* ---------- Hero ---------- */
@@ -381,10 +398,12 @@ a:active {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: var(--space-5) var(--space-6);
   align-items: center;
-  margin: var(--space-5) 0 var(--space-6);
+  margin: var(--space-4) 0 var(--space-6);
   padding: var(--space-4);
-  border: 3px ridge #8080ff;
-  background: rgba(0, 0, 51, 0.8);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 3px 3px 0 #000000;
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .hero-copy {
@@ -477,8 +496,17 @@ a:active {
   color: var(--text);
   border: 2px solid;
   border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
-  box-shadow: 1px 1px 0 #000000, inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  box-shadow: 2px 2px 0 #000000, inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
   padding: var(--space-4);
+}
+
+a.panel:hover {
+  background: var(--surface-2);
+}
+
+a.panel:active {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  box-shadow: inset 1px 1px 0 #404040;
 }
 
 .bento {
@@ -498,7 +526,8 @@ a:active {
 .panel .title {
   margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-4);
   padding: 3px var(--space-2);
-  background: linear-gradient(90deg, #000080, #1084d0);
+  background: linear-gradient(90deg, var(--win-navy), var(--win-navy-2));
+  border-bottom: 1px solid var(--bevel-dark);
   color: #ffffff;
   font-family: var(--font-ui);
   font-size: 0.875rem;
@@ -522,6 +551,7 @@ a:active {
   background: #c0c0c0;
   border: 1px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
   color: #000000;
   font-size: 0.75rem;
   line-height: 1.15;
@@ -578,6 +608,7 @@ a:active {
   padding: var(--space-2);
   background: #ffffff;
   border: 2px inset #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: auto;
   scrollbar-color: #c0c0c0 #e8e8e8;
@@ -608,8 +639,9 @@ a:active {
 }
 
 .archive-card:hover {
-  background: #ffffcc;
-  border: 1px dotted #000000;
+  background: var(--win-navy);
+  color: #ffffff !important;
+  border: 1px dotted #ffff00;
 }
 
 .archive-card img {
@@ -633,9 +665,9 @@ a:active {
   margin-top: var(--space-2);
   margin-bottom: var(--space-6);
   padding: var(--space-5) 0;
-  background: #000066;
-  border-top: 4px ridge #8080ff;
-  border-bottom: 4px ridge #8080ff;
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 3px groove #c0c0c0;
+  border-bottom: 3px groove #c0c0c0;
 }
 
 .band-inner {
@@ -661,6 +693,7 @@ a:active {
   padding: 3px;
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 2px 2px 0 #000000;
   background: #c0c0c0;
   cursor: pointer;
 }
@@ -668,6 +701,10 @@ a:active {
 .screenshot-grid .screenshot:hover {
   background: #ffff00;
   z-index: 1;
+}
+
+.screenshot-grid .screenshot:active {
+  border-color: #404040 #ffffff #ffffff #404040;
 }
 
 .screenshot-grid .screenshot:nth-child(1)   { grid-column: span 3; grid-row: span 2; }
@@ -712,6 +749,7 @@ a:active {
   padding: 4px;
   border: 3px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 4px 4px 0 #000000;
   background: #c0c0c0;
   user-select: none;
   -webkit-user-drag: none;
@@ -719,6 +757,9 @@ a:active {
 
 .gallery-counter {
   margin-top: var(--space-3);
+  padding: 2px 8px;
+  background: #000000;
+  border: 2px inset #808080;
   color: #00ff00;
   font-family: var(--font-mono);
   font-size: 0.9375rem;
@@ -739,6 +780,7 @@ a:active {
   background: #c0c0c0;
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 1px 1px 0 #000000;
   border-radius: 0;
   color: #000000;
   font-family: var(--font-ui);
@@ -760,6 +802,7 @@ a:active {
 .gallery-prev:active,
 .gallery-next:active {
   border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow: none;
   padding: 2px 0 0 2px;
 }
 
@@ -784,11 +827,12 @@ a:active {
 footer {
   text-align: center;
   padding: var(--space-5) var(--space-5) var(--space-7);
-  color: #cccccc;
+  color: var(--text);
   font-family: var(--font-ui);
   font-size: 0.75rem;
-  border-top: 4px groove #8080ff;
-  background: rgba(0, 0, 51, 0.7);
+  border-top: 2px solid #ffffff;
+  box-shadow: inset 0 1px 0 #dfdfdf;
+  background: var(--surface);
 }
 
 /* ---------- Legacy (car detail pages, older markup) ---------- */
@@ -800,6 +844,7 @@ footer {
   color: var(--text);
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 2px 2px 0 #000000;
 }
 
 .logo {
@@ -868,6 +913,11 @@ iframe {
   bottom: var(--space-6);
   right: var(--space-6);
   z-index: 100;
+  padding: 4px;
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 2px 2px 0 #000000;
 }
 
 .play-btn img {
@@ -877,11 +927,17 @@ iframe {
 }
 
 .play-btn:hover {
-  background: transparent;
+  background: var(--surface-2);
+}
+
+.play-btn:active {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  box-shadow: none;
+  padding: 5px 3px 3px 5px;
 }
 
 .play-btn:hover img {
-  outline: 2px dotted var(--focus);
+  outline: 1px dotted #000000;
 }
 
 /* ---------- Buttons (classic grey push-button) ---------- */
@@ -891,7 +947,7 @@ iframe {
   background: #c0c0c0;
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
-  box-shadow: 1px 1px 0 #000000;
+  box-shadow: 1px 1px 0 #000000, inset -1px -1px 0 #808080;
   border-radius: 0;
   color: #000000 !important;
   font-family: var(--font-ui);
@@ -921,8 +977,10 @@ iframe {
   max-width: 640px;
   margin: var(--space-2) auto var(--space-6);
   padding: var(--space-5) var(--space-4) var(--space-4);
-  border: 3px ridge #8080ff;
-  background: rgba(0, 0, 51, 0.8);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 3px 3px 0 #000000;
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .patreon-hero-logo {
@@ -958,6 +1016,7 @@ iframe {
   background: var(--surface);
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 2px 2px 0 #000000;
   color: var(--text);
   text-decoration: none;
 }
@@ -969,6 +1028,11 @@ iframe {
 .patreon-card:hover {
   background: #ffffcc;
   color: var(--text);
+}
+
+.patreon-card:active {
+  border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow: none;
 }
 
 .patreon-card-header {
@@ -1034,7 +1098,7 @@ iframe {
   max-width: 44ch;
   font-size: 1rem;
   font-style: italic;
-  color: #ccccff;
+  color: #ffffff;
 }
 
 .tier-grid {
@@ -1054,7 +1118,7 @@ iframe {
   color: var(--text);
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
-  box-shadow: 1px 1px 0 #000000;
+  box-shadow: 2px 2px 0 #000000, inset -1px -1px 0 #808080;
   text-align: center;
   overflow: hidden;
 }
@@ -1196,7 +1260,7 @@ iframe {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   line-height: 1.5;
-  color: #ccccff;
+  color: #ffffff;
 }
 
 /* ---------- Footer flavour text ---------- */
@@ -1204,9 +1268,10 @@ footer::before {
   content: "Best viewed in Netscape Navigator 4.0 at 800x600";
   display: block;
   margin-bottom: var(--space-2);
-  color: #ffff00;
+  color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: bold;
 }
 
 footer::after {
@@ -1267,6 +1332,7 @@ footer::after {
   padding: 0 2px;
   background: linear-gradient(#3366cc, #000066);
   border: 1px solid #ffffff;
+  box-shadow: 1px 1px 0 #000000;
   color: #ffffff !important;
   font-family: var(--font-ui);
   font-size: 0.5625rem;
@@ -1274,6 +1340,11 @@ footer::after {
   line-height: 1.1;
   text-align: center;
   text-decoration: none;
+}
+
+.badge-88x31:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
 }
 
 /* <span class="new-badge"></span> after any link or heading */
@@ -1287,11 +1358,24 @@ footer::after {
   animation: retro-blink 1s steps(2, start) infinite;
 }
 
+/* Win98 status bar / tray badge */
+.win98-statusbar {
+  margin-top: var(--space-3);
+  padding: 3px 6px;
+  background: var(--surface);
+  border: 2px inset #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+}
+
 /* ---------- Basic elements, 1998 style ---------- */
 table {
   border-collapse: separate;
   border-spacing: 2px;
   border: 2px outset #c0c0c0;
+  box-shadow: 2px 2px 0 #000000;
   background: #c0c0c0;
   color: #000000;
 }
@@ -1315,7 +1399,7 @@ blockquote {
   margin: var(--space-4) var(--space-5);
   padding: var(--space-2) var(--space-4);
   border-left: 4px solid #ffcc00;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.25);
   font-style: italic;
 }
 
@@ -1325,6 +1409,7 @@ select {
   padding: 2px 4px;
   background: #ffffff;
   border: 2px inset #c0c0c0;
+  box-shadow: inset 1px 1px 0 #808080;
   border-radius: 0;
   color: #000000;
   font-family: var(--font-mono);
@@ -1336,6 +1421,7 @@ button {
   background: #c0c0c0;
   border: 2px solid;
   border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 1px 1px 0 #000000, inset -1px -1px 0 #808080;
   border-radius: 0;
   color: #000000;
   font-family: var(--font-ui);
@@ -1343,8 +1429,14 @@ button {
   cursor: pointer;
 }
 
+button:hover {
+  background: #d4d0c8;
+}
+
 button:active {
   border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow: none;
+  padding: 4px 11px 2px 13px;
 }
 
 /* ---------- Page-level scrollbar (Chromium / Safari) ---------- */
@@ -1368,10 +1460,6 @@ button:active {
 }
 
 /* ---------- Extras ---------- */
-.parallax-bg {
-  animation: retro-drift 60s linear infinite;
-}
-
 hr {
   border: 0;
   border-top: 2px groove #ffffff;
@@ -1389,12 +1477,6 @@ hr {
 
 @keyframes retro-marquee {
   to { transform: translateX(-100%); }
-}
-
-/* slow diagonal starfield drift */
-@keyframes retro-drift {
-  from { background-position: 0 0, 17px 31px; }
-  to   { background-position: 40px 40px, 107px 121px; }
 }
 
 /* ---------- Responsive ---------- */
