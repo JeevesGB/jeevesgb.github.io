@@ -15,6 +15,14 @@
         <link rel="stylesheet" href="../../assets/css/jgb.css">
     </head>
     <body>
+        <audio id="bgm" src="bucket/song.mp3" autoplay loop preload="auto"></audio>
+        <script>
+            const bgm = document.getElementById("bgm");
+            const tryPlay = () => bgm.play().catch(() => {});
+            tryPlay();
+            document.addEventListener("pointerdown", tryPlay, { once: true });
+            document.addEventListener("keydown", tryPlay, { once: true });
+        </script>
         <main class="page">
             <section
                 style="margin: 0 0 1rem;"
