@@ -4,313 +4,1111 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CARS.CSV // Vehicle Data Editor</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="../../assets/css/jgb.css" />
   <style>
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+    .gce-hidden {
+      display: none !important;
     }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+
+    .gce-toast-stack {
+      position: fixed;
+      bottom: var(--space-5);
+      right: var(--space-5);
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      pointer-events: none;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
+
+    .gce-toast {
+      padding: var(--space-2) var(--space-3);
+      background: var(--win-navy);
+      color: #ffffff;
+      border: 2px solid;
+      border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: bold;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+
+    .gce-toast--error {
+      background: #800000;
+      color: #ffff00;
     }
-    input[type="range"] {
-      accent-color: #2563eb;
+
+    .gce-shell {
+      max-width: 1360px;
+      margin: var(--space-4) auto;
+      padding: 0 var(--space-4) var(--space-6);
+    }
+
+    .gce-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .gce-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .gce-brand-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 2px inset #ffffff;
+      font-size: 1.25rem;
+    }
+
+    .gce-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .gce-h1 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: var(--text-strong);
+    }
+
+    .gce-code-pill {
+      padding: 1px 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    .gce-unsaved-badge {
+      padding: 1px 8px;
+      background: var(--win-cream);
+      border: 1px solid #800000;
+      color: #800000;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .gce-subtitle {
+      margin: var(--space-1) 0 0;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .gce-btn-group {
+      display: inline-flex;
+      gap: var(--space-1);
+    }
+
+    .gce-file-label {
+      display: inline-block;
+      padding: 3px 12px;
+      background: #c0c0c0;
+      border: 2px solid;
+      border-color: #ffffff #404040 #404040 #ffffff;
+      box-shadow: 1px 1px 0 #000000, inset -1px -1px 0 #808080;
+      color: #000000;
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+
+    .gce-file-label:hover {
+      background: #d4d0c8;
+    }
+
+    .gce-file-label:active {
+      border-color: #404040 #ffffff #ffffff #404040;
+      box-shadow: none;
+      padding: 4px 11px 2px 13px;
+    }
+
+    .gce-btn-primary {
+      font-weight: bold;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .gce-btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .gce-btn-danger {
+      color: #800000;
+      font-weight: bold;
+    }
+
+    .gce-multiselect-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      padding: var(--space-2) var(--space-3);
+      background: var(--accent-soft);
+      border: 2px solid;
+      border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+    }
+
+    .gce-multiselect-left,
+    .gce-multiselect-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .gce-workspace {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: var(--space-4);
+      align-items: start;
+    }
+
+    .gce-roster-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .gce-search-row {
+      display: flex;
+      gap: var(--space-2);
+      align-items: stretch;
+    }
+
+    .gce-search-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .gce-search-icon {
+      position: absolute;
+      left: 6px;
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
+    .gce-search-input {
+      width: 100%;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+
+    .gce-clear-search {
+      position: absolute;
+      right: 2px;
+      padding: 1px 5px;
+      font-size: 0.75rem;
+      line-height: 1;
+    }
+
+    .gce-category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+
+    .gce-cat-btn {
+      padding: 2px 8px;
+      font-size: 0.75rem;
+    }
+
+    .gce-cat-btn--active {
+      background: var(--win-navy);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .gce-roster-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-link-btn {
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: var(--link);
+      text-decoration: underline;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+    }
+
+    .gce-link-btn:hover {
+      background: transparent;
+      color: #ff0000;
+    }
+
+    .gce-link-btn:active {
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .gce-roster-list {
+      max-height: 540px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2px inset #ffffff;
+      box-shadow: inset 1px 1px 0 #808080;
+    }
+
+    .gce-roster-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      border-bottom: 1px dotted var(--border);
+      cursor: pointer;
+    }
+
+    .gce-roster-item:last-child {
+      border-bottom: none;
+    }
+
+    .gce-roster-item:hover {
+      background: var(--surface-2);
+    }
+
+    .gce-roster-item--active {
+      background: var(--win-navy);
+      color: #ffffff;
+    }
+
+    .gce-roster-item--active .gce-roster-name,
+    .gce-roster-item--active .gce-roster-stats {
+      color: #ffffff;
+    }
+
+    .gce-roster-item--active .gce-code-pill {
+      color: #000000;
+    }
+
+    .gce-roster-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gce-roster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .gce-roster-name {
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      font-weight: bold;
+      color: var(--text-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gce-roster-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1);
+      margin-top: var(--space-1);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-drive-tag {
+      padding: 0 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: #000000;
+      font-size: 0.6875rem;
+      font-weight: bold;
+    }
+
+    .gce-cut-tag {
+      padding: 0 4px;
+      border: 1px solid #800000;
+      background: #ffffcc;
+      color: #800000;
+      font-size: 0.6875rem;
+      font-weight: bold;
+    }
+
+    .gce-empty-state {
+      padding: var(--space-5);
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+    }
+
+    .gce-editor-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .gce-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .gce-banner-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .gce-h2 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: var(--text-strong);
+    }
+
+    .gce-row-num {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-banner-sub {
+      margin: var(--space-1) 0 0;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+
+    .gce-tab {
+      font-weight: normal;
+    }
+
+    .gce-tab--active {
+      background: var(--win-navy);
+      color: #ffffff;
+      font-weight: bold;
+      border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+    }
+
+    .gce-tab--right {
+      margin-left: auto;
+    }
+
+    .gce-card {
+      background: var(--surface-2);
+      border: 2px inset #ffffff;
+      box-shadow: inset 1px 1px 0 #808080;
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .gce-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .gce-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .gce-h3 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 0.9375rem;
+      font-weight: bold;
+      color: var(--text-strong);
+    }
+
+    .gce-help {
+      margin: 2px 0 0;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-field-note {
+      margin: 2px 0 var(--space-2);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .gce-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .gce-subbox {
+      padding: var(--space-3);
+      background: #ffffff;
+      border: 2px inset #ffffff;
+      box-shadow: inset 1px 1px 0 #808080;
+    }
+
+    .gce-label {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--text-strong);
+    }
+
+    .gce-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .gce-field-code {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--muted);
+    }
+
+    .gce-input-full {
+      width: 100%;
+    }
+
+    .gce-input-upper {
+      text-transform: uppercase;
+    }
+
+    .gce-input-num-sm {
+      width: 72px;
+      text-align: center;
+    }
+
+    .gce-input-num-md {
+      width: 96px;
+      text-align: right;
+    }
+
+    .gce-input-code-sm {
+      width: 84px;
+      text-align: center;
+    }
+
+    .gce-input-code-md {
+      width: 128px;
+      text-align: center;
+    }
+
+    .gce-range-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .gce-range {
+      flex: 1;
+    }
+
+    .gce-unit {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .gce-seg-group {
+      display: flex;
+      gap: var(--space-1);
+      flex-wrap: wrap;
+    }
+
+    .gce-seg-btn {
+      flex: 1;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+    }
+
+    .gce-seg-btn--active {
+      background: var(--win-navy);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .gce-divider-top {
+      margin-top: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: 2px groove #ffffff;
+    }
+
+    .gce-inline-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .gce-inline-inputs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .gce-role-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      background: #ffffff;
+      border: 2px solid;
+      border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+      cursor: pointer;
+    }
+
+    .gce-role-card--active {
+      background: var(--accent-soft);
+      border-color: var(--win-navy);
+    }
+
+    .gce-role-title {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--text-strong);
+    }
+
+    .gce-role-desc {
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      color: var(--muted);
+    }
+
+    .gce-bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px inset #ffffff;
+      margin-top: var(--space-1);
+    }
+
+    .gce-bar-fill {
+      height: 100%;
+      background: var(--win-navy);
+    }
+
+    .gce-bar-fill--hp {
+      background: #008000;
+    }
+
+    .gce-bar-fill--spd {
+      background: #0000cc;
+    }
+
+    .gce-bar-fill--wgt {
+      background: #cc6600;
+    }
+
+    .gce-clut-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 34px;
+      padding: var(--space-2);
+      background: #ffffff;
+      border: 2px inset #ffffff;
+    }
+
+    .gce-clut-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 2px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+    }
+
+    .gce-clut-chip {
+      padding: 1px 6px;
+      border: 1px solid #000000;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      font-weight: bold;
+    }
+
+    .gce-clut-chip--r { background: #ff4444; color: #ffffff; }
+    .gce-clut-chip--g { background: #22aa22; color: #ffffff; }
+    .gce-clut-chip--b { background: #3366ff; color: #ffffff; }
+    .gce-clut-chip--y { background: #ffcc00; color: #000000; }
+    .gce-clut-chip--blank { background: #808080; color: #ffffff; }
+    .gce-clut-chip--d { background: #404040; color: #ffffff; }
+    .gce-clut-chip--u { background: #800080; color: #ffffff; }
+    .gce-clut-chip--other { background: #d4d0c8; color: #000000; }
+
+    .gce-swatch-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1px solid #000000;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .gce-swatch-dot--r { background: #ff4444; }
+    .gce-swatch-dot--g { background: #22aa22; }
+    .gce-swatch-dot--b { background: #3366ff; }
+    .gce-swatch-dot--y { background: #ffcc00; }
+    .gce-swatch-dot--blank { background: #808080; }
+
+    .gce-clut-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+      padding-top: var(--space-2);
+      border-top: 1px dotted var(--border);
+    }
+
+    .gce-table-wrap {
+      max-height: 520px;
+      overflow: auto;
+    }
+
+    .gce-table {
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .gce-th-sort {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .gce-num-col {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .gce-center-col {
+      text-align: center;
+    }
+
+    .gce-mono-col {
+      font-family: var(--font-mono);
+    }
+
+    .gce-tr-selected td {
+      background: var(--accent-soft);
+      font-weight: bold;
+    }
+
+    .gce-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .gce-modal-dialog {
+      width: 100%;
+      max-width: 900px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    .gce-modal-dialog--sm {
+      max-width: 440px;
+    }
+
+    .gce-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-bottom: var(--space-3);
+      border-bottom: 2px groove #ffffff;
+    }
+
+    .gce-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .gce-modal-body {
+      padding: var(--space-4) 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .gce-modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 2px groove #ffffff;
+    }
+
+    .gce-raw-pre {
+      margin: 0;
+      padding: var(--space-3);
+      background: #000000;
+      color: #00ff00;
+      border: 2px inset #808080;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    @media (max-width: 900px) {
+      .gce-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .gce-grid-2,
+      .gce-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .gce-tab--right {
+        margin-left: 0;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+<body>
 
   <!-- Toast Notifications -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="gce-toast-stack"></div>
 
   <!-- Main Application Shell -->
-  <div class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
+  <div class="gce-shell">
 
     <!-- STREAMLINED TOP TOOLBAR -->
-    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-xs">
+    <header class="panel gce-topbar">
       <!-- App Identity & Status -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-          🚗
-        </div>
+      <div class="gce-brand">
+        <div class="gce-brand-icon" aria-hidden="true">🚗</div>
         <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
-              Vehicle Data Editor
-            </h1>
-            <span class="px-2 py-0.5 text-xs font-mono font-medium rounded-md bg-slate-100 text-slate-600 border border-slate-200">
-              cars.csv
-            </span>
-            <span id="badgeUnsaved" class="hidden px-2.5 py-0.5 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-              ● Unsaved Changes
-            </span>
+          <div class="gce-title-row">
+            <h1 class="gce-h1">Vehicle Data Editor</h1>
+            <span class="gce-code-pill">cars.csv</span>
+            <span id="badgeUnsaved" class="gce-unsaved-badge gce-hidden">● Unsaved Changes</span>
           </div>
-          <p class="text-xs text-slate-500 hidden sm:block">Select a vehicle on the left to customize its speed, handling, spawn rules, and colors.</p>
+          <p class="gce-subtitle">Select a vehicle on the left to customize its speed, handling, spawn rules, and colors.</p>
         </div>
       </div>
 
       <!-- Essential Actions Only -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-          <button id="btnUndo" onclick="undo()" disabled class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer" title="Undo last edit (Ctrl+Z)">
+      <div class="gce-actions">
+        <div class="gce-btn-group">
+          <button id="btnUndo" type="button" onclick="undo()" disabled title="Undo last edit (Ctrl+Z)">
             ↶ Undo
           </button>
-          <button id="btnRedo" onclick="redo()" disabled class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer" title="Redo edit (Ctrl+Y)">
+          <button id="btnRedo" type="button" onclick="redo()" disabled title="Redo edit (Ctrl+Y)">
             ↷ Redo
           </button>
         </div>
 
-        <label class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer shadow-2xs">
+        <label class="gce-file-label">
           Import CSV
-          <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" onchange="handleFileImport(event)" />
+          <input type="file" id="csvFileInput" accept=".csv,.txt" class="gce-hidden" onchange="handleFileImport(event)" />
         </label>
 
-        <button onclick="openRawModal()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer shadow-2xs">
+        <button type="button" onclick="openRawModal()">
           Preview CSV
         </button>
 
-        <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-200 text-slate-600 hover:text-rose-700 text-xs font-medium transition cursor-pointer shadow-2xs">
+        <button type="button" class="gce-btn-danger" onclick="openResetModal()">
           Reset
         </button>
 
-        <button onclick="downloadCSV()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm cursor-pointer">
-          <span>⬇ Download cars.csv</span>
+        <button type="button" class="gce-btn-primary" onclick="downloadCSV()">
+          ⬇ Download cars.csv
         </button>
       </div>
     </header>
 
     <!-- CONTEXTUAL MULTI-SELECT BAR (Only visible when Select Multiple is toggled on) -->
-    <div id="multiSelectBar" class="hidden bg-blue-50 border-b border-blue-200 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
-      <div class="flex items-center gap-3 text-xs">
-        <span id="multiSelectCount" class="font-semibold text-blue-900 bg-blue-100 px-2.5 py-1 rounded-md border border-blue-200">0 vehicles selected</span>
-        <button onclick="selectAllFiltered()" class="text-blue-700 hover:text-blue-900 font-medium underline cursor-pointer">Select all shown</button>
-        <button onclick="clearMultiSelect()" class="text-slate-600 hover:text-slate-900 underline cursor-pointer">Clear</button>
+    <div id="multiSelectBar" class="gce-multiselect-bar gce-hidden">
+      <div class="gce-multiselect-left">
+        <span id="multiSelectCount" class="gce-code-pill">0 vehicles selected</span>
+        <button type="button" class="gce-link-btn" onclick="selectAllFiltered()">Select all shown</button>
+        <button type="button" class="gce-link-btn" onclick="clearMultiSelect()">Clear</button>
       </div>
-      <div class="flex items-center gap-2 text-xs">
-        <button onclick="openBatchModal()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer">
+      <div class="gce-multiselect-right">
+        <button type="button" class="gce-btn-primary" onclick="openBatchModal()">
           Edit Selected Together...
         </button>
-        <button onclick="deleteSelectedBatch()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 font-medium cursor-pointer">
+        <button type="button" class="gce-btn-danger" onclick="deleteSelectedBatch()">
           Delete Selected
         </button>
-        <button onclick="toggleMultiSelectMode()" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-blue-100 font-medium cursor-pointer">
+        <button type="button" onclick="toggleMultiSelectMode()">
           Done
         </button>
       </div>
     </div>
 
     <!-- CLEAN TWO-PANE WORKSPACE -->
-    <main class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+    <main class="gce-workspace">
 
-      <!-- LEFT PANE (340px): VEHICLE ROSTER -->
-      <aside class="w-full lg:w-[350px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0 lg:overflow-hidden">
-        <!-- Search & Add Header -->
-        <div class="p-3.5 border-b border-slate-200 space-y-2.5 shrink-0">
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1">
+      <!-- LEFT PANE: VEHICLE ROSTER -->
+      <aside class="panel">
+        <h2 class="title">Vehicle Roster</h2>
+
+        <div class="gce-roster-controls">
+          <div class="gce-search-row">
+            <div class="gce-search-wrap">
+              <span class="gce-search-icon" aria-hidden="true">🔍</span>
               <input
                 type="text"
                 id="searchInput"
                 placeholder="Search name or code..."
                 oninput="onSearchInput()"
-                class="w-full bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition"
+                class="gce-search-input"
               />
-              <span class="absolute left-2.5 top-1.5 text-slate-400 text-xs">🔍</span>
-              <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-700 text-xs cursor-pointer">✕</button>
+              <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="gce-clear-search gce-hidden" aria-label="Clear search">✕</button>
             </div>
-            <button onclick="addNewVehicle()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition shadow-2xs cursor-pointer">
+            <button type="button" onclick="addNewVehicle()">
               + Add Vehicle
             </button>
           </div>
 
           <!-- Plain-English Category Filter Pills -->
-          <div id="categoryFilterBar" class="flex flex-wrap gap-1">
+          <div id="categoryFilterBar" class="gce-category-bar">
             <!-- Populated dynamically with counts -->
           </div>
 
           <!-- Roster Sub-toolbar -->
-          <div class="flex items-center justify-between pt-0.5 text-[11px] text-slate-500">
+          <div class="gce-roster-meta">
             <span id="rosterCountText">Showing 106 vehicles</span>
-            <button id="btnToggleMulti" onclick="toggleMultiSelectMode()" class="text-blue-600 hover:text-blue-800 font-medium cursor-pointer">
+            <button id="btnToggleMulti" type="button" class="gce-link-btn" onclick="toggleMultiSelectMode()">
               Select Multiple
             </button>
           </div>
         </div>
 
         <!-- Scrollable Vehicle Card List -->
-        <div id="vehicleRosterList" class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[360px] lg:max-h-none">
+        <div id="vehicleRosterList" class="gce-roster-list">
           <!-- Populated dynamically -->
         </div>
       </aside>
 
       <!-- RIGHT PANE: FOCUSED TABBED VEHICLE EDITOR -->
-      <section class="flex-1 flex flex-col min-w-0 bg-slate-50 lg:overflow-hidden">
+      <section class="gce-editor-col">
 
         <!-- Active Vehicle Banner -->
-        <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="editorVehicleName" class="text-lg sm:text-xl font-bold text-slate-900 truncate">AMBULANCE</h2>
-              <span id="editorFilenameBadge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-xs font-semibold text-slate-700">AMB</span>
-              <span id="editorRowNumber" class="text-xs text-slate-400">Vehicle #1 of 106</span>
+        <div class="panel gce-banner">
+          <div>
+            <div class="gce-banner-title-row">
+              <h2 id="editorVehicleName" class="gce-h2">AMBULANCE</h2>
+              <span id="editorFilenameBadge" class="gce-code-pill">AMB</span>
+              <span id="editorRowNumber" class="gce-row-num">Vehicle #1 of 106</span>
             </div>
-            <p id="editorVehicleSummary" class="text-xs text-slate-500 mt-0.5">
+            <p id="editorVehicleSummary" class="gce-banner-sub">
               Rear-Wheel Drive (RWD) • 200 HP • Top Speed 130 • 2,000 kg
             </p>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="duplicateActiveVehicle()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition cursor-pointer">
+          <div class="gce-actions">
+            <button type="button" onclick="duplicateActiveVehicle()">
               Duplicate
             </button>
-            <button onclick="deleteActiveVehicle()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-200 text-rose-600 text-xs font-medium transition cursor-pointer">
+            <button type="button" class="gce-btn-danger" onclick="deleteActiveVehicle()">
               Delete
             </button>
           </div>
         </div>
 
         <!-- Horizontal Navigation Tabs -->
-        <nav class="bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center gap-1 overflow-x-auto shrink-0">
-          <button onclick="switchTab('overview')" data-tab="overview" class="editor-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap cursor-pointer">
+        <nav class="panel gce-tabs" aria-label="Editor sections">
+          <button type="button" onclick="switchTab('overview')" data-tab="overview" class="gce-tab gce-tab--active">
             1. Overview &amp; Identity
           </button>
-          <button onclick="switchTab('engine')" data-tab="engine" class="editor-tab px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          <button type="button" onclick="switchTab('engine')" data-tab="engine" class="gce-tab">
             2. Engine &amp; Speed
           </button>
-          <button onclick="switchTab('handling')" data-tab="handling" class="editor-tab px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          <button type="button" onclick="switchTab('handling')" data-tab="handling" class="gce-tab">
             3. Handling &amp; Physics
           </button>
-          <button onclick="switchTab('colors')" data-tab="colors" class="editor-tab px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          <button type="button" onclick="switchTab('colors')" data-tab="colors" class="gce-tab">
             4. Colors &amp; Damage
           </button>
-          <button onclick="switchTab('spreadsheet')" data-tab="spreadsheet" class="editor-tab px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer ml-auto">
+          <button type="button" onclick="switchTab('spreadsheet')" data-tab="spreadsheet" class="gce-tab gce-tab--right">
             5. Compare All (Spreadsheet)
           </button>
         </nav>
 
         <!-- TAB CONTENT CONTAINER -->
-        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="panel">
 
           <!-- =============================================================== -->
           <!-- TAB 1: OVERVIEW & IDENTITY                                      -->
           <!-- =============================================================== -->
-          <div id="tabPanel_overview" class="tab-panel max-w-4xl space-y-5">
+          <div id="tabPanel_overview" class="tab-panel">
 
             <!-- Visual Performance Comparison Card -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
-              <div class="flex items-center justify-between">
+            <div class="gce-card">
+              <div class="gce-card-head">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Performance Benchmark</h3>
-                  <p class="text-xs text-slate-500">How this vehicle compares to the average across all <span id="benchTotalCount">106</span> vehicles.</p>
+                  <h3 class="gce-h3">Performance Benchmark</h3>
+                  <p class="gce-help">How this vehicle compares to the average across all <span id="benchTotalCount">106</span> vehicles.</p>
                 </div>
-                <span id="benchPtwBadge" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
-                  100 HP / Tonne
+                <span id="benchPtwBadge" class="gce-code-pill">
+                  100.0 HP / Tonne
                 </span>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+              <div class="gce-grid-3">
                 <!-- HP Bar -->
-                <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80">
-                  <div class="flex justify-between text-xs mb-1.5">
-                    <span class="font-semibold text-slate-700">Engine Power</span>
-                    <span id="benchHpVal" class="font-bold text-slate-900">200 HP</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <span class="gce-label">Engine Power</span>
+                    <strong id="benchHpVal">200 HP</strong>
                   </div>
-                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div id="benchHpBar" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: 40%"></div>
+                  <div class="gce-bar-track">
+                    <div id="benchHpBar" class="gce-bar-fill gce-bar-fill--hp" style="width: 40%;"></div>
                   </div>
-                  <div id="benchHpAvg" class="text-[11px] text-slate-500 mt-1.5">Dataset Avg: 215 HP</div>
+                  <div id="benchHpAvg" class="gce-help">Dataset Avg: 215 HP</div>
                 </div>
 
                 <!-- Speed Bar -->
-                <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80">
-                  <div class="flex justify-between text-xs mb-1.5">
-                    <span class="font-semibold text-slate-700">Top Speed</span>
-                    <span id="benchSpdVal" class="font-bold text-slate-900">130</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <span class="gce-label">Top Speed</span>
+                    <strong id="benchSpdVal">130</strong>
                   </div>
-                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div id="benchSpdBar" class="h-full bg-blue-500 rounded-full transition-all duration-200" style="width: 45%"></div>
+                  <div class="gce-bar-track">
+                    <div id="benchSpdBar" class="gce-bar-fill gce-bar-fill--spd" style="width: 45%;"></div>
                   </div>
-                  <div id="benchSpdAvg" class="text-[11px] text-slate-500 mt-1.5">Dataset Avg: 196</div>
+                  <div id="benchSpdAvg" class="gce-help">Dataset Avg: 196</div>
                 </div>
 
                 <!-- Weight Bar -->
-                <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80">
-                  <div class="flex justify-between text-xs mb-1.5">
-                    <span class="font-semibold text-slate-700">Vehicle Weight</span>
-                    <span id="benchWgtVal" class="font-bold text-slate-900">2,000 kg</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <span class="gce-label">Vehicle Weight</span>
+                    <strong id="benchWgtVal">2,000 kg</strong>
                   </div>
-                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div id="benchWgtBar" class="h-full bg-amber-500 rounded-full transition-all duration-200" style="width: 30%"></div>
+                  <div class="gce-bar-track">
+                    <div id="benchWgtBar" class="gce-bar-fill gce-bar-fill--wgt" style="width: 30%;"></div>
                   </div>
-                  <div id="benchWgtAvg" class="text-[11px] text-slate-500 mt-1.5">Dataset Avg: 2,340 kg</div>
+                  <div id="benchWgtAvg" class="gce-help">Dataset Avg: 2,340 kg</div>
                 </div>
               </div>
             </div>
 
             <!-- Basic Identity Card -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Names &amp; Spawn Settings</h3>
-                <p class="text-xs text-slate-500">Human-readable name, internal 3D model code, and traffic spawn limits.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="gce-card">
+              <div class="gce-card-head">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Vehicle Display Name</label>
-                  <p class="text-[11px] text-slate-500 mb-1.5">Descriptive label for this vehicle <span class="font-mono text-slate-400">(CSV: Col 1)</span></p>
-                  <input type="text" id="inp_name" oninput="updateActiveField('name', this.value)" class="w-full bg-white border border-slate-300 focus:border-blue-500 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-800">Internal Model Filename</label>
-                  <p class="text-[11px] text-slate-500 mb-1.5">Game asset ID; suffix <code class="bg-slate-100 px-1 rounded">_CUT</code> marks unused variants <span class="font-mono text-slate-400">(CSV: FILENAME)</span></p>
-                  <input type="text" id="inp_FILENAME" oninput="updateActiveField('FILENAME', this.value.toUpperCase())" class="w-full bg-white border border-slate-300 focus:border-blue-500 rounded-lg px-3 py-2 text-sm font-mono uppercase text-slate-900 focus:outline-none" />
+                  <h3 class="gce-h3">Names &amp; Spawn Settings</h3>
+                  <p class="gce-help">Human-readable name, internal 3D model code, and traffic spawn limits.</p>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div class="gce-grid-2">
                 <div>
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-semibold text-slate-800">Max Active Traffic Spawns</label>
-                    <span id="val_MAX_ACTIVE" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">1</span>
+                  <label class="gce-label" for="inp_name">Vehicle Display Name</label>
+                  <p class="gce-field-note">Descriptive label for this vehicle <span class="gce-field-code">(CSV: Col 1)</span></p>
+                  <input type="text" id="inp_name" oninput="updateActiveField('name', this.value)" class="gce-input-full" />
+                </div>
+
+                <div>
+                  <label class="gce-label" for="inp_FILENAME">Internal Model Filename</label>
+                  <p class="gce-field-note">Game asset ID; suffix <code>_CUT</code> marks unused variants <span class="gce-field-code">(CSV: FILENAME)</span></p>
+                  <input type="text" id="inp_FILENAME" oninput="updateActiveField('FILENAME', this.value.toUpperCase())" class="gce-input-full gce-input-upper" />
+                </div>
+              </div>
+
+              <div class="gce-grid-2 gce-divider-top">
+                <div>
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_MAX_ACTIVE">Max Active Traffic Spawns</label>
+                    <strong id="val_MAX_ACTIVE">1</strong>
                   </div>
-                  <p class="text-[11px] text-slate-500 mb-2">Maximum copies allowed on screen at once <span class="font-mono text-slate-400">(CSV: MAX ACTIVE)</span></p>
-                  <div class="flex items-center gap-3">
-                    <input type="range" id="rng_MAX_ACTIVE" min="0" max="10" step="1" oninput="updateActiveField('MAX ACTIVE', Number(this.value))" class="flex-1 cursor-pointer" />
-                    <input type="number" id="inp_MAX_ACTIVE" min="0" max="99" oninput="updateActiveField('MAX ACTIVE', Number(this.value))" class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-mono text-center" />
+                  <p class="gce-field-note">Maximum copies allowed on screen at once <span class="gce-field-code">(CSV: MAX ACTIVE)</span></p>
+                  <div class="gce-range-row">
+                    <input type="range" id="rng_MAX_ACTIVE" min="0" max="10" step="1" oninput="updateActiveField('MAX ACTIVE', Number(this.value))" class="gce-range" />
+                    <input type="number" id="inp_MAX_ACTIVE" min="0" max="99" oninput="updateActiveField('MAX ACTIVE', Number(this.value))" class="gce-input-num-sm" />
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Player Availability Flag</label>
-                  <p class="text-[11px] text-slate-500 mb-2">Whether unlocked in default garage selection <span class="font-mono text-slate-400">(CSV: Avail.)</span></p>
-                  <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                    <button type="button" id="btnAvailNO" onclick="updateActiveField('Avail.', 'NO')" class="py-1.5 rounded-md text-xs font-semibold transition cursor-pointer">
+                  <span class="gce-label">Player Availability Flag</span>
+                  <p class="gce-field-note">Whether unlocked in default garage selection <span class="gce-field-code">(CSV: Avail.)</span></p>
+                  <div class="gce-seg-group">
+                    <button type="button" id="btnAvailNO" onclick="updateActiveField('Avail.', 'NO')" class="gce-seg-btn">
                       NO (Traffic / Locked)
                     </button>
-                    <button type="button" id="btnAvailYES" onclick="updateActiveField('Avail.', 'YES')" class="py-1.5 rounded-md text-xs font-semibold transition cursor-pointer">
+                    <button type="button" id="btnAvailYES" onclick="updateActiveField('Avail.', 'YES')" class="gce-seg-btn">
                       YES (Available)
                     </button>
                   </div>
@@ -319,64 +1117,64 @@
             </div>
 
             <!-- Vehicle Role / Group Checkboxes -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="gce-card">
+              <div class="gce-card-head">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Vehicle Role &amp; Traffic Behavior Flags</h3>
-                  <p class="text-xs text-slate-500">Controls AI behavior, sirens, and spawn pools <span class="font-mono text-slate-400">(CSV: group)</span></p>
+                  <h3 class="gce-h3">Vehicle Role &amp; Traffic Behavior Flags</h3>
+                  <p class="gce-help">Controls AI behavior, sirens, and spawn pools <span class="gce-field-code">(CSV: group)</span></p>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs text-slate-500">Raw Code:</span>
-                  <input type="text" id="inp_group" oninput="updateActiveField('group', this.value)" class="w-20 bg-slate-50 border border-slate-300 rounded-md px-2 py-1 text-xs font-mono font-semibold text-center text-slate-800" />
+                <div class="gce-inline-inputs">
+                  <label class="gce-unit" for="inp_group">Raw Code:</label>
+                  <input type="text" id="inp_group" oninput="updateActiveField('group', this.value)" class="gce-input-code-sm" />
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                <label onclick="toggleGroupFlag('c')" id="roleCard_c" class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition select-none">
-                  <input type="checkbox" id="chk_group_c" class="mt-0.5 rounded text-blue-600 pointer-events-none" />
+              <div class="gce-grid-3">
+                <label onclick="toggleGroupFlag('c')" id="roleCard_c" class="gce-role-card">
+                  <input type="checkbox" id="chk_group_c" />
                   <div>
-                    <div class="text-xs font-semibold text-slate-900">Standard Car <span class="font-mono text-slate-400">(c)</span></div>
-                    <div class="text-[11px] text-slate-500">Regular passenger car traffic</div>
+                    <div class="gce-role-title">Standard Car <span class="gce-field-code">(c)</span></div>
+                    <div class="gce-role-desc">Regular passenger car traffic</div>
                   </div>
                 </label>
 
-                <label onclick="toggleGroupFlag('v')" id="roleCard_v" class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition select-none">
-                  <input type="checkbox" id="chk_group_v" class="mt-0.5 rounded text-blue-600 pointer-events-none" />
+                <label onclick="toggleGroupFlag('v')" id="roleCard_v" class="gce-role-card">
+                  <input type="checkbox" id="chk_group_v" />
                   <div>
-                    <div class="text-xs font-semibold text-slate-900">Van / Heavy Vehicle <span class="font-mono text-slate-400">(v)</span></div>
-                    <div class="text-[11px] text-slate-500">Commercial vans, trucks &amp; utility</div>
+                    <div class="gce-role-title">Van / Heavy Vehicle <span class="gce-field-code">(v)</span></div>
+                    <div class="gce-role-desc">Commercial vans, trucks &amp; utility</div>
                   </div>
                 </label>
 
-                <label onclick="toggleGroupFlag('u')" id="roleCard_u" class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition select-none">
-                  <input type="checkbox" id="chk_group_u" class="mt-0.5 rounded text-blue-600 pointer-events-none" />
+                <label onclick="toggleGroupFlag('u')" id="roleCard_u" class="gce-role-card">
+                  <input type="checkbox" id="chk_group_u" />
                   <div>
-                    <div class="text-xs font-semibold text-slate-900">Unique / Special <span class="font-mono text-slate-400">(u)</span></div>
-                    <div class="text-[11px] text-slate-500">Mission, gang, or rare hero cars</div>
+                    <div class="gce-role-title">Unique / Special <span class="gce-field-code">(u)</span></div>
+                    <div class="gce-role-desc">Mission, gang, or rare hero cars</div>
                   </div>
                 </label>
 
-                <label onclick="toggleGroupFlag('p')" id="roleCard_p" class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition select-none">
-                  <input type="checkbox" id="chk_group_p" class="mt-0.5 rounded text-blue-600 pointer-events-none" />
+                <label onclick="toggleGroupFlag('p')" id="roleCard_p" class="gce-role-card">
+                  <input type="checkbox" id="chk_group_p" />
                   <div>
-                    <div class="text-xs font-semibold text-slate-900">Police AI <span class="font-mono text-slate-400">(p)</span></div>
-                    <div class="text-[11px] text-slate-500">Enables law enforcement pursuit AI</div>
+                    <div class="gce-role-title">Police AI <span class="gce-field-code">(p)</span></div>
+                    <div class="gce-role-desc">Enables law enforcement pursuit AI</div>
                   </div>
                 </label>
 
-                <label onclick="toggleGroupFlag('r')" id="roleCard_r" class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition select-none">
-                  <input type="checkbox" id="chk_group_r" class="mt-0.5 rounded text-blue-600 pointer-events-none" />
+                <label onclick="toggleGroupFlag('r')" id="roleCard_r" class="gce-role-card">
+                  <input type="checkbox" id="chk_group_r" />
                   <div>
-                    <div class="text-xs font-semibold text-slate-900">Roof Lights / Siren <span class="font-mono text-slate-400">(r)</span></div>
-                    <div class="text-[11px] text-slate-500">Emergency beacons &amp; sirens</div>
+                    <div class="gce-role-title">Roof Lights / Siren <span class="gce-field-code">(r)</span></div>
+                    <div class="gce-role-desc">Emergency beacons &amp; sirens</div>
                   </div>
                 </label>
 
-                <label onclick="toggleGroupFlag('b')" id="roleCard_b" class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition select-none">
-                  <input type="checkbox" id="chk_group_b" class="mt-0.5 rounded text-blue-600 pointer-events-none" />
+                <label onclick="toggleGroupFlag('b')" id="roleCard_b" class="gce-role-card">
+                  <input type="checkbox" id="chk_group_b" />
                   <div>
-                    <div class="text-xs font-semibold text-slate-900">Public Bus <span class="font-mono text-slate-400">(b)</span></div>
-                    <div class="text-[11px] text-slate-500">London double/single-decker routes</div>
+                    <div class="gce-role-title">Public Bus <span class="gce-field-code">(b)</span></div>
+                    <div class="gce-role-desc">London double/single-decker routes</div>
                   </div>
                 </label>
               </div>
@@ -386,87 +1184,87 @@
           <!-- =============================================================== -->
           <!-- TAB 2: ENGINE & SPEED                                           -->
           <!-- =============================================================== -->
-          <div id="tabPanel_engine" class="tab-panel hidden max-w-4xl space-y-5">
+          <div id="tabPanel_engine" class="tab-panel gce-hidden">
 
             <!-- Power & Speed Card -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-5">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Horsepower &amp; Top Speed</h3>
-                <p class="text-xs text-slate-500">Controls straight-line acceleration and maximum velocity.</p>
+            <div class="gce-card">
+              <div class="gce-card-head">
+                <div>
+                  <h3 class="gce-h3">Horsepower &amp; Top Speed</h3>
+                  <p class="gce-help">Controls straight-line acceleration and maximum velocity.</p>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="gce-grid-2">
                 <!-- HP -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-900">Engine Horsepower</label>
-                    <span class="text-[11px] font-mono text-slate-400">CSV: HP.</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_HP.">Engine Horsepower</label>
+                    <span class="gce-field-code">CSV: HP.</span>
                   </div>
-                  <p class="text-[11px] text-slate-500">Higher values accelerate faster and climb hills more easily (typical: 100–400).</p>
-                  <div class="flex items-center gap-3 pt-1">
-                    <input type="range" id="rng_HP." min="50" max="1000" step="5" oninput="updateActiveField('HP.', Number(this.value))" class="flex-1 cursor-pointer" />
-                    <div class="flex items-center gap-1">
-                      <input type="number" id="inp_HP." step="1" oninput="updateActiveField('HP.', Number(this.value))" class="w-20 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-right" />
-                      <span class="text-xs text-slate-500">HP</span>
-                    </div>
+                  <p class="gce-field-note">Higher values accelerate faster and climb hills more easily (typical: 100–400).</p>
+                  <div class="gce-range-row">
+                    <input type="range" id="rng_HP." min="50" max="1000" step="5" oninput="updateActiveField('HP.', Number(this.value))" class="gce-range" />
+                    <input type="number" id="inp_HP." step="1" oninput="updateActiveField('HP.', Number(this.value))" class="gce-input-num-md" />
+                    <span class="gce-unit">HP</span>
                   </div>
                 </div>
 
                 <!-- Speed -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-900">Maximum Top Speed</label>
-                    <span class="text-[11px] font-mono text-slate-400">CSV: Speed</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_Speed">Maximum Top Speed</label>
+                    <span class="gce-field-code">CSV: Speed</span>
                   </div>
-                  <p class="text-[11px] text-slate-500">Maximum achievable speed cap on flat roads (typical: 120–290).</p>
-                  <div class="flex items-center gap-3 pt-1">
-                    <input type="range" id="rng_Speed" min="50" max="350" step="1" oninput="updateActiveField('Speed', Number(this.value))" class="flex-1 cursor-pointer" />
-                    <div class="flex items-center gap-1">
-                      <input type="number" id="inp_Speed" step="1" oninput="updateActiveField('Speed', Number(this.value))" class="w-20 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-right" />
-                      <span class="text-xs text-slate-500">km/h</span>
-                    </div>
+                  <p class="gce-field-note">Maximum achievable speed cap on flat roads (typical: 120–290).</p>
+                  <div class="gce-range-row">
+                    <input type="range" id="rng_Speed" min="50" max="350" step="1" oninput="updateActiveField('Speed', Number(this.value))" class="gce-range" />
+                    <input type="number" id="inp_Speed" step="1" oninput="updateActiveField('Speed', Number(this.value))" class="gce-input-num-md" />
+                    <span class="gce-unit">km/h</span>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- RPM & Engine Configuration Card -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-5">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">RPM Range, Fuel Type &amp; Engine Sound</h3>
-                <p class="text-xs text-slate-500">Defines gear shift points, cylinder count, and engine audio profile.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="gce-card">
+              <div class="gce-card-head">
                 <div>
-                  <div class="flex justify-between">
-                    <label class="text-xs font-semibold text-slate-800">Redline / Max RPM</label>
-                    <span class="text-[11px] font-mono text-slate-400">CSV: MAXREV</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 mb-1.5">Maximum engine revolutions before rev limiter cuts in.</p>
-                  <input type="number" id="inp_MAXREV" step="100" oninput="updateActiveField('MAXREV', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
-                </div>
-
-                <div>
-                  <div class="flex justify-between">
-                    <label class="text-xs font-semibold text-slate-800">Peak Power / Shift RPM</label>
-                    <span class="text-[11px] font-mono text-slate-400">CSV: RPM</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 mb-1.5">RPM where peak torque is delivered and automatic gears shift.</p>
-                  <input type="number" id="inp_RPM" step="100" oninput="updateActiveField('RPM', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
+                  <h3 class="gce-h3">RPM Range, Fuel Type &amp; Engine Sound</h3>
+                  <p class="gce-help">Defines gear shift points, cylinder count, and engine audio profile.</p>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+              <div class="gce-grid-2">
+                <div>
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_MAXREV">Redline / Max RPM</label>
+                    <span class="gce-field-code">CSV: MAXREV</span>
+                  </div>
+                  <p class="gce-field-note">Maximum engine revolutions before rev limiter cuts in.</p>
+                  <input type="number" id="inp_MAXREV" step="100" oninput="updateActiveField('MAXREV', Number(this.value))" class="gce-input-full" />
+                </div>
+
+                <div>
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_RPM">Peak Power / Shift RPM</label>
+                    <span class="gce-field-code">CSV: RPM</span>
+                  </div>
+                  <p class="gce-field-note">RPM where peak torque is delivered and automatic gears shift.</p>
+                  <input type="number" id="inp_RPM" step="100" oninput="updateActiveField('RPM', Number(this.value))" class="gce-input-full" />
+                </div>
+              </div>
+
+              <div class="gce-grid-3 gce-divider-top">
                 <!-- Fuel / Cooling -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Fuel &amp; Cooling Type</label>
-                  <p class="text-[11px] text-slate-500 mb-2">Petrol (WATER) vs DIESEL <span class="font-mono text-slate-400">(CSV: COOL)</span></p>
-                  <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                    <button type="button" id="btnCoolWATER" onclick="updateActiveField('COOL', 'WATER')" class="py-1.5 rounded-md text-xs font-semibold transition cursor-pointer">
+                  <span class="gce-label">Fuel &amp; Cooling Type</span>
+                  <p class="gce-field-note">Petrol (WATER) vs DIESEL <span class="gce-field-code">(CSV: COOL)</span></p>
+                  <div class="gce-seg-group">
+                    <button type="button" id="btnCoolWATER" onclick="updateActiveField('COOL', 'WATER')" class="gce-seg-btn">
                       Petrol (WATER)
                     </button>
-                    <button type="button" id="btnCoolDIESEL" onclick="updateActiveField('COOL', 'DIESEL')" class="py-1.5 rounded-md text-xs font-semibold transition cursor-pointer">
+                    <button type="button" id="btnCoolDIESEL" onclick="updateActiveField('COOL', 'DIESEL')" class="gce-seg-btn">
                       DIESEL
                     </button>
                   </div>
@@ -474,39 +1272,37 @@
 
                 <!-- Cylinders -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Engine Cylinders</label>
-                  <p class="text-[11px] text-slate-500 mb-2">4, 6, 8, or 12 cyl <span class="font-mono text-slate-400">(CSV: CYL)</span></p>
-                  <div class="flex items-center gap-1.5">
-                    <input type="number" id="inp_CYL" min="1" max="16" oninput="updateActiveField('CYL', Number(this.value))" class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-center" />
-                    <div class="flex gap-1 flex-1">
-                      <button type="button" onclick="updateActiveField('CYL', 4)" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-mono cursor-pointer">4</button>
-                      <button type="button" onclick="updateActiveField('CYL', 6)" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-mono cursor-pointer">6</button>
-                      <button type="button" onclick="updateActiveField('CYL', 8)" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-mono cursor-pointer">8</button>
-                      <button type="button" onclick="updateActiveField('CYL', 12)" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-mono cursor-pointer">12</button>
-                    </div>
+                  <label class="gce-label" for="inp_CYL">Engine Cylinders</label>
+                  <p class="gce-field-note">4, 6, 8, or 12 cyl <span class="gce-field-code">(CSV: CYL)</span></p>
+                  <div class="gce-inline-inputs">
+                    <input type="number" id="inp_CYL" min="1" max="16" oninput="updateActiveField('CYL', Number(this.value))" class="gce-input-num-sm" />
+                    <button type="button" onclick="updateActiveField('CYL', 4)">4</button>
+                    <button type="button" onclick="updateActiveField('CYL', 6)">6</button>
+                    <button type="button" onclick="updateActiveField('CYL', 8)">8</button>
+                    <button type="button" onclick="updateActiveField('CYL', 12)">12</button>
                   </div>
                 </div>
 
                 <!-- Engine Audio / Torque Curve Model -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Engine Sound / Curve ID</label>
-                  <p class="text-[11px] text-slate-500 mb-2">1:Small 2:Six 3:V8/V12 4:Heavy <span class="font-mono text-slate-400">(CSV: MODEL)</span></p>
-                  <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                    <button type="button" id="btnModel1" onclick="updateActiveField('MODEL', 1)" class="py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer">1</button>
-                    <button type="button" id="btnModel2" onclick="updateActiveField('MODEL', 2)" class="py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer">2</button>
-                    <button type="button" id="btnModel3" onclick="updateActiveField('MODEL', 3)" class="py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer">3</button>
-                    <button type="button" id="btnModel4" onclick="updateActiveField('MODEL', 4)" class="py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer">4</button>
+                  <span class="gce-label">Engine Sound / Curve ID</span>
+                  <p class="gce-field-note">1:Small 2:Six 3:V8/V12 4:Heavy <span class="gce-field-code">(CSV: MODEL)</span></p>
+                  <div class="gce-seg-group">
+                    <button type="button" id="btnModel1" onclick="updateActiveField('MODEL', 1)" class="gce-seg-btn">1</button>
+                    <button type="button" id="btnModel2" onclick="updateActiveField('MODEL', 2)" class="gce-seg-btn">2</button>
+                    <button type="button" id="btnModel3" onclick="updateActiveField('MODEL', 3)" class="gce-seg-btn">3</button>
+                    <button type="button" id="btnModel4" onclick="updateActiveField('MODEL', 4)" class="gce-seg-btn">4</button>
                   </div>
                 </div>
               </div>
 
               <!-- Kill Speed -->
-              <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="gce-divider-top gce-inline-between">
                 <div>
-                  <label class="text-xs font-semibold text-slate-800">Pedestrian Fatal Impact Speed <span class="font-mono text-slate-400 font-normal">(CSV: KILLSPEED)</span></label>
-                  <p class="text-[11px] text-slate-500">Minimum impact speed required for a collision to be lethal to pedestrians (default: 30).</p>
+                  <label class="gce-label" for="inp_KILLSPEED">Pedestrian Fatal Impact Speed <span class="gce-field-code">(CSV: KILLSPEED)</span></label>
+                  <p class="gce-field-note">Minimum impact speed required for a collision to be lethal to pedestrians (default: 30).</p>
                 </div>
-                <input type="number" id="inp_KILLSPEED" step="1" oninput="updateActiveField('KILLSPEED', Number(this.value))" class="w-28 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono text-right shrink-0" />
+                <input type="number" id="inp_KILLSPEED" step="1" oninput="updateActiveField('KILLSPEED', Number(this.value))" class="gce-input-num-md" />
               </div>
             </div>
           </div>
@@ -514,47 +1310,47 @@
           <!-- =============================================================== -->
           <!-- TAB 3: HANDLING & PHYSICS                                       -->
           <!-- =============================================================== -->
-          <div id="tabPanel_handling" class="tab-panel hidden max-w-4xl space-y-5">
+          <div id="tabPanel_handling" class="tab-panel gce-hidden">
 
             <!-- Weight & Drivetrain Card -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-5">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Weight &amp; Drivetrain Layout</h3>
-                <p class="text-xs text-slate-500">Determines momentum in collisions, braking distance, and wheel-spin traction.</p>
+            <div class="gce-card">
+              <div class="gce-card-head">
+                <div>
+                  <h3 class="gce-h3">Weight &amp; Drivetrain Layout</h3>
+                  <p class="gce-help">Determines momentum in collisions, braking distance, and wheel-spin traction.</p>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="gce-grid-2">
                 <!-- Weight -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-900">Vehicle Mass (Weight)</label>
-                    <span class="text-[11px] font-mono text-slate-400">CSV: WEIGHT</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_WEIGHT">Vehicle Mass (Weight)</label>
+                    <span class="gce-field-code">CSV: WEIGHT</span>
                   </div>
-                  <p class="text-[11px] text-slate-500">Heavier vehicles push traffic aside easily but brake and turn slower.</p>
-                  <div class="flex items-center gap-3 pt-1">
-                    <input type="range" id="rng_WEIGHT" min="700" max="15000" step="50" oninput="updateActiveField('WEIGHT', Number(this.value))" class="flex-1 cursor-pointer" />
-                    <div class="flex items-center gap-1">
-                      <input type="number" id="inp_WEIGHT" step="10" oninput="updateActiveField('WEIGHT', Number(this.value))" class="w-24 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-right" />
-                      <span class="text-xs text-slate-500">kg</span>
-                    </div>
+                  <p class="gce-field-note">Heavier vehicles push traffic aside easily but brake and turn slower.</p>
+                  <div class="gce-range-row">
+                    <input type="range" id="rng_WEIGHT" min="700" max="15000" step="50" oninput="updateActiveField('WEIGHT', Number(this.value))" class="gce-range" />
+                    <input type="number" id="inp_WEIGHT" step="10" oninput="updateActiveField('WEIGHT', Number(this.value))" class="gce-input-num-md" />
+                    <span class="gce-unit">kg</span>
                   </div>
                 </div>
 
                 <!-- Drivetrain -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-900">Drivetrain Traction</label>
-                    <span class="text-[11px] font-mono text-slate-400">CSV: Tract.</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <span class="gce-label">Drivetrain Traction</span>
+                    <span class="gce-field-code">CSV: Tract.</span>
                   </div>
-                  <p class="text-[11px] text-slate-500">Which wheels receive engine power (R: Rear, F: Front, A: All-Wheel).</p>
-                  <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 pt-1">
-                    <button type="button" id="btnTractR" onclick="updateActiveField('Tract.', 'R')" class="py-2 rounded-md text-xs font-semibold transition cursor-pointer">
+                  <p class="gce-field-note">Which wheels receive engine power (R: Rear, F: Front, A: All-Wheel).</p>
+                  <div class="gce-seg-group">
+                    <button type="button" id="btnTractR" onclick="updateActiveField('Tract.', 'R')" class="gce-seg-btn">
                       RWD (R)
                     </button>
-                    <button type="button" id="btnTractF" onclick="updateActiveField('Tract.', 'F')" class="py-2 rounded-md text-xs font-semibold transition cursor-pointer">
+                    <button type="button" id="btnTractF" onclick="updateActiveField('Tract.', 'F')" class="gce-seg-btn">
                       FWD (F)
                     </button>
-                    <button type="button" id="btnTractA" onclick="updateActiveField('Tract.', 'A')" class="py-2 rounded-md text-xs font-semibold transition cursor-pointer">
+                    <button type="button" id="btnTractA" onclick="updateActiveField('Tract.', 'A')" class="gce-seg-btn">
                       AWD (A)
                     </button>
                   </div>
@@ -563,74 +1359,76 @@
             </div>
 
             <!-- Steering, Brakes & Suspension Grid -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Steering, Brakes &amp; Suspension Tuning</h3>
-                <p class="text-xs text-slate-500">Fine-tune cornering grip, body lean, and bump absorption.</p>
+            <div class="gce-card">
+              <div class="gce-card-head">
+                <div>
+                  <h3 class="gce-h3">Steering, Brakes &amp; Suspension Tuning</h3>
+                  <p class="gce-help">Fine-tune cornering grip, body lean, and bump absorption.</p>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Steering Response</label>
-                    <span class="text-[10px] font-mono text-slate-400">TURNING</span>
+              <div class="gce-grid-3">
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_TURNING">Steering Response</label>
+                    <span class="gce-field-code">TURNING</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Turn-in sharpness multiplier (default: 1.0).</p>
-                  <input type="number" id="inp_TURNING" step="0.1" oninput="updateActiveField('TURNING', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Turn-in sharpness multiplier (default: 1.0).</p>
+                  <input type="number" id="inp_TURNING" step="0.1" oninput="updateActiveField('TURNING', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Brake Force</label>
-                    <span class="text-[10px] font-mono text-slate-400">BRAKE</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_BRAKE">Brake Force</label>
+                    <span class="gce-field-code">BRAKE</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Stopping power strength (default: 2.0).</p>
-                  <input type="number" id="inp_BRAKE" step="0.1" oninput="updateActiveField('BRAKE', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Stopping power strength (default: 2.0).</p>
+                  <input type="number" id="inp_BRAKE" step="0.1" oninput="updateActiveField('BRAKE', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Center of Gravity</label>
-                    <span class="text-[10px] font-mono text-slate-400">C O GRAV</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_C_O_GRAV">Center of Gravity</label>
+                    <span class="gce-field-code">C O GRAV</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Lower values (0.8) resist flipping; higher (1.3) tip easier.</p>
-                  <input type="number" id="inp_C_O_GRAV" step="0.01" oninput="updateActiveField('C O GRAV', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Lower values (0.8) resist flipping; higher (1.3) tip easier.</p>
+                  <input type="number" id="inp_C_O_GRAV" step="0.01" oninput="updateActiveField('C O GRAV', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Body Roll Stiffness</label>
-                    <span class="text-[10px] font-mono text-slate-400">ROLL S</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_ROLL_S">Body Roll Stiffness</label>
+                    <span class="gce-field-code">ROLL S</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Anti-roll bar resistance when cornering (0.0 – 3.0).</p>
-                  <input type="number" id="inp_ROLL_S" step="0.05" oninput="updateActiveField('ROLL S', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Anti-roll bar resistance when cornering (0.0 – 3.0).</p>
+                  <input type="number" id="inp_ROLL_S" step="0.05" oninput="updateActiveField('ROLL S', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Suspension Spring</label>
-                    <span class="text-[10px] font-mono text-slate-400">SUSPS</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_SUSPS">Suspension Spring</label>
+                    <span class="gce-field-code">SUSPS</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Spring stiffness (20 = soft van, 60 = stiff sport).</p>
-                  <input type="number" id="inp_SUSPS" step="1" oninput="updateActiveField('SUSPS', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Spring stiffness (20 = soft van, 60 = stiff sport).</p>
+                  <input type="number" id="inp_SUSPS" step="1" oninput="updateActiveField('SUSPS', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Shock Damper</label>
-                    <span class="text-[10px] font-mono text-slate-400">DAMPER</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_DAMPER">Shock Damper</label>
+                    <span class="gce-field-code">DAMPER</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Controls bounce rebound rate (typical: 5.0 – 10.0).</p>
-                  <input type="number" id="inp_DAMPER" step="0.1" oninput="updateActiveField('DAMPER', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Controls bounce rebound rate (typical: 5.0 – 10.0).</p>
+                  <input type="number" id="inp_DAMPER" step="0.1" oninput="updateActiveField('DAMPER', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-semibold text-slate-900">Tire / Wheel Width</label>
-                    <span class="text-[10px] font-mono text-slate-400">W WIDTH</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_W_WIDTH">Tire / Wheel Width</label>
+                    <span class="gce-field-code">W WIDTH</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Tire contact patch width in mm (typical: 185–450).</p>
-                  <input type="number" id="inp_W_WIDTH" step="5" oninput="updateActiveField('W WIDTH', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                  <p class="gce-field-note">Tire contact patch width in mm (typical: 185–450).</p>
+                  <input type="number" id="inp_W_WIDTH" step="5" oninput="updateActiveField('W WIDTH', Number(this.value))" class="gce-input-full" />
                 </div>
               </div>
             </div>
@@ -639,107 +1437,109 @@
           <!-- =============================================================== -->
           <!-- TAB 4: COLORS & DAMAGE                                          -->
           <!-- =============================================================== -->
-          <div id="tabPanel_colors" class="tab-panel hidden max-w-4xl space-y-5">
+          <div id="tabPanel_colors" class="tab-panel gce-hidden">
 
             <!-- Visual CLUT RGB Palette Builder -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="gce-card">
+              <div class="gce-card-head">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Traffic Paint Color Channels</h3>
-                  <p class="text-xs text-slate-500">Defines which paint color variations can spawn on this vehicle <span class="font-mono text-slate-400">(CSV: CLUT RGB)</span></p>
+                  <h3 class="gce-h3">Traffic Paint Color Channels</h3>
+                  <p class="gce-help">Defines which paint color variations can spawn on this vehicle <span class="gce-field-code">(CSV: CLUT RGB)</span></p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs text-slate-500">Raw Code:</span>
-                  <input type="text" id="inp_CLUT_RGB" oninput="updateActiveField('CLUT RGB', this.value)" class="w-32 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-mono font-semibold text-slate-900 text-center" />
+                <div class="gce-inline-inputs">
+                  <label class="gce-unit" for="inp_CLUT_RGB">Raw Code:</label>
+                  <input type="text" id="inp_CLUT_RGB" oninput="updateActiveField('CLUT RGB', this.value)" class="gce-input-code-md" />
                 </div>
               </div>
 
               <!-- Live Visual Swatch Preview -->
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                <div class="text-[11px] font-semibold text-slate-600">Live Palette Channel Preview (Dots separate color groups):</div>
-                <div id="clutVisualPreview" class="flex flex-wrap items-center gap-2 min-h-[34px]">
+              <div class="gce-subbox">
+                <div class="gce-field-note">Live Palette Channel Preview (Dots separate color groups):</div>
+                <div id="clutVisualPreview" class="gce-clut-preview">
                   <!-- Populated dynamically -->
                 </div>
               </div>
 
               <!-- Clickable Plain-English Color Buttons -->
-              <div class="space-y-2">
-                <div class="text-xs font-semibold text-slate-700">Click to add paint channels or presets:</div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="appendClutChar('r')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> + Red (r)
+              <div class="gce-divider-top">
+                <div class="gce-field-note">Click to add paint channels or presets:</div>
+                <div class="gce-seg-group">
+                  <button type="button" onclick="appendClutChar('r')">
+                    <span class="gce-swatch-dot gce-swatch-dot--r" aria-hidden="true"></span>+ Red (r)
                   </button>
-                  <button type="button" onclick="appendClutChar('g')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> + Green (g)
+                  <button type="button" onclick="appendClutChar('g')">
+                    <span class="gce-swatch-dot gce-swatch-dot--g" aria-hidden="true"></span>+ Green (g)
                   </button>
-                  <button type="button" onclick="appendClutChar('b')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> + Blue (b)
+                  <button type="button" onclick="appendClutChar('b')">
+                    <span class="gce-swatch-dot gce-swatch-dot--b" aria-hidden="true"></span>+ Blue (b)
                   </button>
-                  <button type="button" onclick="appendClutChar('y')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> + Yellow (y)
+                  <button type="button" onclick="appendClutChar('y')">
+                    <span class="gce-swatch-dot gce-swatch-dot--y" aria-hidden="true"></span>+ Yellow (y)
                   </button>
-                  <button type="button" onclick="appendClutChar('_')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> + Base / Blank (_)
+                  <button type="button" onclick="appendClutChar('_')">
+                    <span class="gce-swatch-dot gce-swatch-dot--blank" aria-hidden="true"></span>+ Base / Blank (_)
                   </button>
-                  <button type="button" onclick="appendClutChar('.')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+                  <button type="button" onclick="appendClutChar('.')">
                     + Group Separator (.)
                   </button>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                  <span class="text-[11px] text-slate-500">Quick Presets:</span>
-                  <button type="button" onclick="setClutPreset('rgb')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-mono text-slate-700 cursor-pointer">Standard (rgb)</button>
-                  <button type="button" onclick="setClutPreset('d')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-mono text-slate-700 cursor-pointer">Default Paint (d)</button>
-                  <button type="button" onclick="setClutPreset('u')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-mono text-slate-700 cursor-pointer">Unique Paint (u)</button>
-                  <button type="button" onclick="setClutPreset('_')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-mono text-slate-700 cursor-pointer">Fixed Texture (_)</button>
-                  <button type="button" onclick="setClutPreset('')" class="px-2.5 py-1 rounded-md text-rose-600 hover:bg-rose-50 text-xs font-medium cursor-pointer ml-auto">Clear</button>
+                <div class="gce-clut-presets">
+                  <span class="gce-unit">Quick Presets:</span>
+                  <button type="button" onclick="setClutPreset('rgb')">Standard (rgb)</button>
+                  <button type="button" onclick="setClutPreset('d')">Default Paint (d)</button>
+                  <button type="button" onclick="setClutPreset('u')">Unique Paint (u)</button>
+                  <button type="button" onclick="setClutPreset('_')">Fixed Texture (_)</button>
+                  <button type="button" class="gce-btn-danger" onclick="setClutPreset('')">Clear</button>
                 </div>
               </div>
 
               <!-- Color Index Numbers -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-100">
+              <div class="gce-grid-3 gce-divider-top">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Body Color Index</label>
-                  <p class="text-[11px] text-slate-500 mb-1.5">Default palette slot <span class="font-mono text-slate-400">(CSV: COLOR)</span></p>
-                  <input type="number" id="inp_COLOR" step="1" oninput="updateActiveField('COLOR', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono" />
+                  <label class="gce-label" for="inp_COLOR">Body Color Index</label>
+                  <p class="gce-field-note">Default palette slot <span class="gce-field-code">(CSV: COLOR)</span></p>
+                  <input type="number" id="inp_COLOR" step="1" oninput="updateActiveField('COLOR', Number(this.value))" class="gce-input-full" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Wheel Rim Color Index</label>
-                  <p class="text-[11px] text-slate-500 mb-1.5">Alloy / hubcap color <span class="font-mono text-slate-400">(CSV: W. COLOR)</span></p>
-                  <input type="number" id="inp_W_COLOR" step="1" oninput="updateActiveField('W. COLOR', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono" />
+                  <label class="gce-label" for="inp_W_COLOR">Wheel Rim Color Index</label>
+                  <p class="gce-field-note">Alloy / hubcap color <span class="gce-field-code">(CSV: W. COLOR)</span></p>
+                  <input type="number" id="inp_W_COLOR" step="1" oninput="updateActiveField('W. COLOR', Number(this.value))" class="gce-input-full" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800">Reserved CLUT Slots</label>
-                  <p class="text-[11px] text-slate-500 mb-1.5">Memory slots reserved <span class="font-mono text-slate-400">(CSV: reserved cluts)</span></p>
-                  <input type="number" id="inp_reserved_cluts" step="1" oninput="updateActiveField('reserved cluts', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono" />
+                  <label class="gce-label" for="inp_reserved_cluts">Reserved CLUT Slots</label>
+                  <p class="gce-field-note">Memory slots reserved <span class="gce-field-code">(CSV: reserved cluts)</span></p>
+                  <input type="number" id="inp_reserved_cluts" step="1" oninput="updateActiveField('reserved cluts', Number(this.value))" class="gce-input-full" />
                 </div>
               </div>
             </div>
 
             <!-- Collision & Armor Durability Card -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Collision Durability &amp; Damage Multipliers</h3>
-                <p class="text-xs text-slate-500">Controls how tough this vehicle is in crashes and how much damage it deals.</p>
+            <div class="gce-card">
+              <div class="gce-card-head">
+                <div>
+                  <h3 class="gce-h3">Collision Durability &amp; Damage Multipliers</h3>
+                  <p class="gce-help">Controls how tough this vehicle is in crashes and how much damage it deals.</p>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-bold text-slate-900">Incoming Damage Multiplier</label>
-                    <span class="text-[10px] font-mono text-slate-400">CSV: dmg_in</span>
+              <div class="gce-grid-2">
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_dmg_in">Incoming Damage Multiplier</label>
+                    <span class="gce-field-code">CSV: dmg_in</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-1 mb-2.5">Lower = stronger armor (e.g., 0.7 for Forklift). Higher = fragile (3.0 for Hijet).</p>
-                  <input type="number" id="inp_dmg_in" step="0.1" oninput="updateActiveField('dmg_in', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold" />
+                  <p class="gce-field-note">Lower = stronger armor (e.g., 0.7 for Forklift). Higher = fragile (3.0 for Hijet).</p>
+                  <input type="number" id="inp_dmg_in" step="0.1" oninput="updateActiveField('dmg_in', Number(this.value))" class="gce-input-full" />
                 </div>
 
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="flex justify-between items-baseline">
-                    <label class="text-xs font-bold text-slate-900">Outgoing Impact Damage</label>
-                    <span class="text-[10px] font-mono text-slate-400">CSV: dmg_out</span>
+                <div class="gce-subbox">
+                  <div class="gce-label-row">
+                    <label class="gce-label" for="inp_dmg_out">Outgoing Impact Damage</label>
+                    <span class="gce-field-code">CSV: dmg_out</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-1 mb-2.5">Multiplier for damage inflicted onto other vehicles on impact (default: 1.0).</p>
-                  <input type="number" id="inp_dmg_out" step="0.1" oninput="updateActiveField('dmg_out', Number(this.value))" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold" />
+                  <p class="gce-field-note">Multiplier for damage inflicted onto other vehicles on impact (default: 1.0).</p>
+                  <input type="number" id="inp_dmg_out" step="0.1" oninput="updateActiveField('dmg_out', Number(this.value))" class="gce-input-full" />
                 </div>
               </div>
             </div>
@@ -748,40 +1548,38 @@
           <!-- =============================================================== -->
           <!-- TAB 5: COMPARE ALL (CLEAN SPREADSHEET VIEW)                     -->
           <!-- =============================================================== -->
-          <div id="tabPanel_spreadsheet" class="tab-panel hidden space-y-3">
-            <div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
-              <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
-                <div>
-                  <h3 class="text-sm font-bold text-slate-900">All Vehicles Comparison Table</h3>
-                  <p class="text-xs text-slate-500">Click any column header to sort, or click a row to open it in the editor tabs.</p>
-                </div>
-                <span id="sheetCountBadge" class="text-xs font-medium text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200">106 vehicles</span>
+          <div id="tabPanel_spreadsheet" class="tab-panel gce-hidden">
+            <div class="gce-card-head">
+              <div>
+                <h3 class="gce-h3">All Vehicles Comparison Table</h3>
+                <p class="gce-help">Click any column header to sort, or click a row to open it in the editor tabs.</p>
               </div>
+              <span id="sheetCountBadge" class="gce-code-pill">106 vehicles</span>
+            </div>
 
-              <div class="overflow-x-auto max-h-[65vh]">
-                <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-                  <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-semibold text-slate-700 select-none">
-                    <tr>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600" onclick="sortBy('__index')"># <span id="sort___index"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600" onclick="sortBy('name')" title="CSV: Col 1">Vehicle Name <span id="sort_name"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600" onclick="sortBy('FILENAME')" title="CSV: FILENAME">Model Code <span id="sort_FILENAME"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-right" onclick="sortBy('HP.')" title="CSV: HP.">Horsepower <span id="sort_HP."></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-right" onclick="sortBy('Speed')" title="CSV: Speed">Top Speed <span id="sort_Speed"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-right" onclick="sortBy('WEIGHT')" title="CSV: WEIGHT">Weight (kg) <span id="sort_WEIGHT"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-right" onclick="sortBy('__ptw')">HP / Tonne <span id="sort___ptw"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-center" onclick="sortBy('Tract.')" title="CSV: Tract.">Drivetrain <span id="sort_Tract."></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-center" onclick="sortBy('COOL')" title="CSV: COOL">Fuel <span id="sort_COOL"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-center" onclick="sortBy('CYL')" title="CSV: CYL">Cylinders <span id="sort_CYL"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600" onclick="sortBy('group')" title="CSV: group">Role Flags <span id="sort_group"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600 text-center" onclick="sortBy('MAX ACTIVE')" title="CSV: MAX ACTIVE">Max Spawns <span id="sort_MAX ACTIVE"></span></th>
-                      <th class="p-2.5 cursor-pointer hover:text-blue-600" onclick="sortBy('CLUT RGB')" title="CSV: CLUT RGB">Colors <span id="sort_CLUT RGB"></span></th>
-                    </tr>
-                  </thead>
-                  <tbody id="spreadsheetBody" class="divide-y divide-slate-100">
-                    <!-- Populated dynamically -->
-                  </tbody>
-                </table>
-              </div>
+            <div class="gce-table-wrap">
+              <table class="gce-table">
+                <thead>
+                  <tr>
+                    <th class="gce-th-sort" onclick="sortBy('__index')"># <span id="sort___index"></span></th>
+                    <th class="gce-th-sort" onclick="sortBy('name')" title="CSV: Col 1">Vehicle Name <span id="sort_name"></span></th>
+                    <th class="gce-th-sort" onclick="sortBy('FILENAME')" title="CSV: FILENAME">Model Code <span id="sort_FILENAME"></span></th>
+                    <th class="gce-th-sort gce-num-col" onclick="sortBy('HP.')" title="CSV: HP.">Horsepower <span id="sort_HP."></span></th>
+                    <th class="gce-th-sort gce-num-col" onclick="sortBy('Speed')" title="CSV: Speed">Top Speed <span id="sort_Speed"></span></th>
+                    <th class="gce-th-sort gce-num-col" onclick="sortBy('WEIGHT')" title="CSV: WEIGHT">Weight (kg) <span id="sort_WEIGHT"></span></th>
+                    <th class="gce-th-sort gce-num-col" onclick="sortBy('__ptw')">HP / Tonne <span id="sort___ptw"></span></th>
+                    <th class="gce-th-sort gce-center-col" onclick="sortBy('Tract.')" title="CSV: Tract.">Drivetrain <span id="sort_Tract."></span></th>
+                    <th class="gce-th-sort gce-center-col" onclick="sortBy('COOL')" title="CSV: COOL">Fuel <span id="sort_COOL"></span></th>
+                    <th class="gce-th-sort gce-center-col" onclick="sortBy('CYL')" title="CSV: CYL">Cylinders <span id="sort_CYL"></span></th>
+                    <th class="gce-th-sort" onclick="sortBy('group')" title="CSV: group">Role Flags <span id="sort_group"></span></th>
+                    <th class="gce-th-sort gce-center-col" onclick="sortBy('MAX ACTIVE')" title="CSV: MAX ACTIVE">Max Spawns <span id="sort_MAX ACTIVE"></span></th>
+                    <th class="gce-th-sort" onclick="sortBy('CLUT RGB')" title="CSV: CLUT RGB">Colors <span id="sort_CLUT RGB"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="spreadsheetBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -791,40 +1589,35 @@
   </div>
 
   <!-- MODAL 1: RAW CSV PREVIEW -->
-  <div id="rawCsvModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[85vh] flex flex-col shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Raw CSV Output Preview (cars.csv)</h3>
-          <p class="text-xs text-slate-500">Preserves all 29 exact columns, header string, and trailing END markers.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="copyRawCsvToClipboard()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+  <div id="rawCsvModal" class="gce-modal gce-hidden" role="dialog" aria-modal="true" aria-labelledby="rawCsvModalTitle">
+    <div class="panel gce-modal-dialog">
+      <h2 id="rawCsvModalTitle" class="title">Raw CSV Output Preview (cars.csv)</h2>
+      <div class="gce-modal-head">
+        <p class="gce-help">Preserves all 29 exact columns, header string, and trailing END markers.</p>
+        <div class="gce-modal-actions">
+          <button type="button" onclick="copyRawCsvToClipboard()">
             Copy to Clipboard
           </button>
-          <button onclick="downloadCSV()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          <button type="button" class="gce-btn-primary" onclick="downloadCSV()">
             ⬇ Download cars.csv
           </button>
-          <button onclick="closeModal('rawCsvModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 text-xs font-bold cursor-pointer">✕</button>
+          <button type="button" onclick="closeModal('rawCsvModal')" aria-label="Close modal">✕</button>
         </div>
       </div>
-      <div class="flex-1 overflow-auto p-4 bg-slate-950">
-        <pre id="rawCsvOutput" class="text-[11px] font-mono text-emerald-300 leading-relaxed whitespace-pre select-all"></pre>
+      <div class="gce-modal-body">
+        <pre id="rawCsvOutput" class="gce-raw-pre"></pre>
       </div>
     </div>
   </div>
 
   <!-- MODAL 2: BATCH EDIT SELECTED -->
-  <div id="batchEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md flex flex-col shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Edit <span id="batchModalCount" class="text-blue-600">0</span> Selected Vehicles Together</h3>
-        <button onclick="closeModal('batchEditModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 text-xs font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
+  <div id="batchEditModal" class="gce-modal gce-hidden" role="dialog" aria-modal="true" aria-labelledby="batchEditModalTitle">
+    <div class="panel gce-modal-dialog gce-modal-dialog--sm">
+      <h2 id="batchEditModalTitle" class="title">Edit <span id="batchModalCount">0</span> Selected Vehicles Together</h2>
+      <div class="gce-modal-body">
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Which setting do you want to change?</label>
-          <select id="batchFieldSelect" onchange="updateBatchOperatorUI()" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900">
+          <label class="gce-label" for="batchFieldSelect">Which setting do you want to change?</label>
+          <select id="batchFieldSelect" onchange="updateBatchOperatorUI()" class="gce-input-full">
             <option value="HP.">Engine Horsepower (HP.)</option>
             <option value="Speed">Maximum Top Speed (Speed)</option>
             <option value="WEIGHT">Vehicle Weight in kg (WEIGHT)</option>
@@ -839,8 +1632,8 @@
         </div>
 
         <div id="batchOpWrapper">
-          <label class="block font-semibold text-slate-700 mb-1">How should it be changed?</label>
-          <select id="batchModeSelect" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900">
+          <label class="gce-label" for="batchModeSelect">How should it be changed?</label>
+          <select id="batchModeSelect" class="gce-input-full">
             <option value="set">Set exact value (e.g. 200)</option>
             <option value="pct">Scale by percentage (e.g. 110 = +10% boost)</option>
             <option value="add">Add or subtract amount (e.g. +25 or -25)</option>
@@ -848,25 +1641,27 @@
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">New Value</label>
-          <input type="text" id="batchValueInput" placeholder="Enter value..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono text-slate-900" />
+          <label class="gce-label" for="batchValueInput">New Value</label>
+          <input type="text" id="batchValueInput" placeholder="Enter value..." class="gce-input-full" />
         </div>
       </div>
-      <div class="px-5 py-3.5 border-t border-slate-200 flex justify-end gap-2 bg-slate-50 rounded-b-2xl">
-        <button onclick="closeModal('batchEditModal')" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-medium cursor-pointer">Cancel</button>
-        <button onclick="applyBatchEdit()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Apply Changes</button>
+      <div class="gce-modal-foot">
+        <button type="button" onclick="closeModal('batchEditModal')">Cancel</button>
+        <button type="button" class="gce-btn-primary" onclick="applyBatchEdit()">Apply Changes</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 3: CONFIRM RESET -->
-  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
-      <h3 class="text-sm font-bold text-slate-900">Reset to Original cars.csv?</h3>
-      <p class="text-xs text-slate-600 leading-relaxed">This will restore all 106 original vehicles and undo your edits. (You can click Undo afterwards if needed.)</p>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('resetConfirmModal')" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-medium cursor-pointer">Cancel</button>
-        <button onclick="confirmResetDefault()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Reset All Data</button>
+  <div id="resetConfirmModal" class="gce-modal gce-hidden" role="dialog" aria-modal="true" aria-labelledby="resetConfirmModalTitle">
+    <div class="panel gce-modal-dialog gce-modal-dialog--sm">
+      <h2 id="resetConfirmModalTitle" class="title">Reset to Original cars.csv?</h2>
+      <div class="gce-modal-body">
+        <p class="gce-help">This will restore all 106 original vehicles and undo your edits. (You can click Undo afterwards if needed.)</p>
+      </div>
+      <div class="gce-modal-foot">
+        <button type="button" onclick="closeModal('resetConfirmModal')">Cancel</button>
+        <button type="button" class="gce-btn-danger" onclick="confirmResetDefault()">Reset All Data</button>
       </div>
     </div>
   </div>
@@ -1119,7 +1914,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       document.getElementById('btnUndo').disabled = undoStack.length === 0;
       document.getElementById('btnRedo').disabled = redoStack.length === 0;
       const isDirty = JSON.stringify(vehicles) !== initialSnapshotJSON;
-      document.getElementById('badgeUnsaved').classList.toggle('hidden', !isDirty);
+      document.getElementById('badgeUnsaved').classList.toggle('gce-hidden', !isDirty);
     }
 
     function ensureValidActiveId() {
@@ -1195,7 +1990,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
 
     function onSearchInput() {
       searchQuery = document.getElementById('searchInput').value;
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', searchQuery.length === 0);
+      document.getElementById('clearSearchBtn').classList.toggle('gce-hidden', searchQuery.length === 0);
       renderRoster();
       if (activeTab === 'spreadsheet') renderSpreadsheet();
     }
@@ -1240,10 +2035,8 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       const bar = document.getElementById('categoryFilterBar');
       bar.innerHTML = categories.map(cat => {
         const isActive = activeCategory === cat.key;
-        const cls = isActive
-          ? 'bg-blue-600 text-white font-semibold shadow-2xs'
-          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium';
-        return `<button onclick="setCategory('${cat.key}')" class="px-2.5 py-1 rounded-full text-[11px] transition cursor-pointer ${cls}">${cat.label}</button>`;
+        const cls = isActive ? 'gce-cat-btn gce-cat-btn--active' : 'gce-cat-btn';
+        return `<button type="button" onclick="setCategory('${cat.key}')" class="${cls}">${cat.label}</button>`;
       }).join('');
     }
 
@@ -1258,10 +2051,10 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
 
       if (filtered.length === 0) {
         list.innerHTML = `
-          <div class="p-8 text-center space-y-2">
-            <p class="text-xs font-semibold text-slate-700">No matching vehicles found</p>
-            <p class="text-[11px] text-slate-500">Try clearing your search or switching category filters.</p>
-            <button onclick="activeCategory='ALL'; clearSearch(); renderAll();" class="mt-2 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold cursor-pointer">Show All Vehicles</button>
+          <div class="gce-empty-state">
+            <p><strong>No matching vehicles found</strong></p>
+            <p class="gce-help">Try clearing your search or switching category filters.</p>
+            <button type="button" class="gce-btn-primary" onclick="activeCategory='ALL'; clearSearch(); renderAll();">Show All Vehicles</button>
           </div>
         `;
         return;
@@ -1271,32 +2064,26 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
         const isSelected = v.__id === activeId;
         const isChecked = selectedIds.has(v.__id);
         const driveLabel = v['Tract.'] === 'R' ? 'RWD' : v['Tract.'] === 'F' ? 'FWD' : 'AWD';
-        const driveCls = v['Tract.'] === 'R'
-          ? 'bg-amber-50 text-amber-700 border-amber-200'
-          : v['Tract.'] === 'F'
-            ? 'bg-sky-50 text-sky-700 border-sky-200'
-            : 'bg-emerald-50 text-emerald-700 border-emerald-200';
-
         const isCut = (v.FILENAME || '').includes('_CUT');
 
         return `
-          <div onclick="selectVehicle('${v.__id}')" class="px-3.5 py-2.5 flex items-start gap-2.5 cursor-pointer transition ${isSelected ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}">
+          <div onclick="selectVehicle('${v.__id}')" class="gce-roster-item ${isSelected ? 'gce-roster-item--active' : ''}">
             ${isMultiSelectMode ? `
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleVehicleCheckbox('${v.__id}', this.checked)" class="mt-1 rounded border-slate-300 text-blue-600 cursor-pointer" />
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleVehicleCheckbox('${v.__id}', this.checked)" />
             ` : ''}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(v.name || 'Unnamed')}</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-600 shrink-0">${escapeHtml(v.FILENAME)}</span>
+            <div class="gce-roster-body">
+              <div class="gce-roster-top">
+                <span class="gce-roster-name">${escapeHtml(v.name || 'Unnamed')}</span>
+                <span class="gce-code-pill">${escapeHtml(v.FILENAME)}</span>
               </div>
-              <div class="flex items-center flex-wrap gap-1.5 mt-1.5 text-[11px] text-slate-600">
-                <span class="px-1.5 py-0.2 rounded border font-semibold text-[10px] ${driveCls}">${driveLabel}</span>
-                <span class="font-medium text-slate-700">${v['HP.']} HP</span>
-                <span class="text-slate-300">•</span>
+              <div class="gce-roster-stats">
+                <span class="gce-drive-tag">${driveLabel}</span>
+                <span><strong>${v['HP.']} HP</strong></span>
+                <span>•</span>
                 <span>Speed ${v['Speed']}</span>
-                <span class="text-slate-300">•</span>
+                <span>•</span>
                 <span>${Number(v['WEIGHT']).toLocaleString()} kg</span>
-                ${isCut ? '<span class="ml-auto px-1.5 py-0.2 rounded bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-semibold">CUT</span>' : ''}
+                ${isCut ? '<span class="gce-cut-tag">CUT</span>' : ''}
               </div>
             </div>
           </div>
@@ -1306,18 +2093,13 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
 
     function switchTab(tabKey) {
       activeTab = tabKey;
-      document.querySelectorAll('.editor-tab').forEach(btn => {
+      document.querySelectorAll('.editor-tab, .gce-tab').forEach(btn => {
         const isCurrent = btn.getAttribute('data-tab') === tabKey;
-        btn.className = isCurrent
-          ? 'editor-tab px-3.5 py-2.5 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap cursor-pointer'
-          : 'editor-tab px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer';
-        if (btn.getAttribute('data-tab') === 'spreadsheet') {
-          btn.classList.add('ml-auto');
-        }
+        btn.classList.toggle('gce-tab--active', isCurrent);
       });
 
       document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tabPanel_${tabKey}`);
+        panel.classList.toggle('gce-hidden', panel.id !== `tabPanel_${tabKey}`);
       });
 
       if (tabKey === 'spreadsheet') {
@@ -1346,8 +2128,8 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       document.getElementById('rng_MAX_ACTIVE').value = Math.min(10, Math.max(0, v['MAX ACTIVE']));
       document.getElementById('val_MAX_ACTIVE').textContent = v['MAX ACTIVE'];
 
-      styleToggleBtn('btnAvailNO', v['Avail.'] === 'NO', 'bg-white text-slate-900 shadow-2xs border border-slate-200');
-      styleToggleBtn('btnAvailYES', v['Avail.'] === 'YES', 'bg-emerald-600 text-white shadow-2xs');
+      styleToggleBtn('btnAvailNO', v['Avail.'] === 'NO');
+      styleToggleBtn('btnAvailYES', v['Avail.'] === 'YES');
 
       // Group Checkboxes
       setInputValue('inp_group', v.group);
@@ -1358,9 +2140,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
         const chk = document.getElementById(`chk_group_${flag}`);
         if (chk) chk.checked = checked;
         if (card) {
-          card.className = checked
-            ? 'flex items-start gap-2.5 p-3 rounded-lg border border-blue-500 bg-blue-50/60 cursor-pointer transition select-none'
-            : 'flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition select-none';
+          card.classList.toggle('gce-role-card--active', checked);
         }
       });
 
@@ -1374,20 +2154,20 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       setInputValue('inp_CYL', v['CYL']);
       setInputValue('inp_KILLSPEED', v['KILLSPEED']);
 
-      styleToggleBtn('btnCoolWATER', v['COOL'] === 'WATER', 'bg-blue-600 text-white shadow-2xs');
-      styleToggleBtn('btnCoolDIESEL', v['COOL'] === 'DIESEL', 'bg-amber-600 text-white shadow-2xs');
+      styleToggleBtn('btnCoolWATER', v['COOL'] === 'WATER');
+      styleToggleBtn('btnCoolDIESEL', v['COOL'] === 'DIESEL');
 
       [1, 2, 3, 4].forEach(m => {
-        styleToggleBtn(`btnModel${m}`, Number(v['MODEL']) === m, 'bg-white text-blue-600 font-bold shadow-2xs border border-slate-200');
+        styleToggleBtn(`btnModel${m}`, Number(v['MODEL']) === m);
       });
 
       // --- TAB 3: HANDLING & PHYSICS ---
       setInputValue('inp_WEIGHT', v['WEIGHT']);
       document.getElementById('rng_WEIGHT').value = Math.min(15000, Math.max(700, v['WEIGHT']));
 
-      styleToggleBtn('btnTractR', v['Tract.'] === 'R', 'bg-amber-500 text-white shadow-2xs');
-      styleToggleBtn('btnTractF', v['Tract.'] === 'F', 'bg-blue-600 text-white shadow-2xs');
-      styleToggleBtn('btnTractA', v['Tract.'] === 'A', 'bg-emerald-600 text-white shadow-2xs');
+      styleToggleBtn('btnTractR', v['Tract.'] === 'R');
+      styleToggleBtn('btnTractF', v['Tract.'] === 'F');
+      styleToggleBtn('btnTractA', v['Tract.'] === 'A');
 
       setInputValue('inp_TURNING', v['TURNING']);
       setInputValue('inp_BRAKE', v['BRAKE']);
@@ -1454,20 +2234,20 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
         const isSel = r.__id === activeId;
         const driveLabel = r['Tract.'] === 'R' ? 'RWD' : r['Tract.'] === 'F' ? 'FWD' : 'AWD';
         return `
-          <tr onclick="selectVehicle('${r.__id}'); switchTab('overview');" class="cursor-pointer transition ${isSel ? 'bg-blue-50 font-semibold' : 'hover:bg-slate-50'}">
-            <td class="p-2.5 text-slate-400">${r.__index}</td>
-            <td class="p-2.5 text-slate-900 font-medium">${escapeHtml(r.name)}</td>
-            <td class="p-2.5 font-mono text-slate-600">${escapeHtml(r.FILENAME)}</td>
-            <td class="p-2.5 text-right font-mono text-slate-800">${r['HP.']}</td>
-            <td class="p-2.5 text-right font-mono text-slate-800">${r['Speed']}</td>
-            <td class="p-2.5 text-right font-mono text-slate-700">${Number(r['WEIGHT']).toLocaleString()}</td>
-            <td class="p-2.5 text-right font-mono text-blue-700">${r.__ptw.toFixed(0)}</td>
-            <td class="p-2.5 text-center">${driveLabel}</td>
-            <td class="p-2.5 text-center text-slate-600">${r['COOL'] === 'WATER' ? 'Petrol' : 'Diesel'}</td>
-            <td class="p-2.5 text-center font-mono">${r['CYL']}</td>
-            <td class="p-2.5 font-mono text-slate-600">${escapeHtml(r.group)}</td>
-            <td class="p-2.5 text-center font-mono">${r['MAX ACTIVE']}</td>
-            <td class="p-2.5 font-mono text-slate-600">${escapeHtml(r['CLUT RGB'])}</td>
+          <tr onclick="selectVehicle('${r.__id}'); switchTab('overview');" class="${isSel ? 'gce-tr-selected' : ''}">
+            <td class="gce-mono-col">${r.__index}</td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td class="gce-mono-col">${escapeHtml(r.FILENAME)}</td>
+            <td class="gce-num-col">${r['HP.']}</td>
+            <td class="gce-num-col">${r['Speed']}</td>
+            <td class="gce-num-col">${Number(r['WEIGHT']).toLocaleString()}</td>
+            <td class="gce-num-col">${r.__ptw.toFixed(0)}</td>
+            <td class="gce-center-col">${driveLabel}</td>
+            <td class="gce-center-col">${r['COOL'] === 'WATER' ? 'Petrol' : 'Diesel'}</td>
+            <td class="gce-center-col gce-mono-col">${r['CYL']}</td>
+            <td class="gce-mono-col">${escapeHtml(r.group)}</td>
+            <td class="gce-center-col gce-mono-col">${r['MAX ACTIVE']}</td>
+            <td class="gce-mono-col">${escapeHtml(r['CLUT RGB'])}</td>
           </tr>
         `;
       }).join('');
@@ -1480,12 +2260,10 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       }
     }
 
-    function styleToggleBtn(id, isActive, activeClasses) {
+    function styleToggleBtn(id, isActive) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.className = isActive
-        ? `py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${activeClasses}`
-        : `py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer`;
+      el.classList.toggle('gce-seg-btn--active', isActive);
     }
 
     // =========================================================================
@@ -1529,14 +2307,14 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
 
     function getClutChipInfo(ch) {
       switch (ch) {
-        case 'r': return { label: 'Red (r)', cls: 'bg-rose-500 text-white' };
-        case 'g': return { label: 'Green (g)', cls: 'bg-emerald-500 text-white' };
-        case 'b': return { label: 'Blue (b)', cls: 'bg-sky-500 text-white' };
-        case 'y': return { label: 'Yellow (y)', cls: 'bg-amber-400 text-slate-900' };
-        case '_': return { label: 'Base (_)', cls: 'bg-slate-600 text-white' };
-        case 'd': return { label: 'Default Paint (d)', cls: 'bg-slate-700 text-white' };
-        case 'u': return { label: 'Unique Paint (u)', cls: 'bg-purple-600 text-white' };
-        default: return { label: ch, cls: 'bg-slate-300 text-slate-900' };
+        case 'r': return { label: 'Red (r)', cls: 'gce-clut-chip--r' };
+        case 'g': return { label: 'Green (g)', cls: 'gce-clut-chip--g' };
+        case 'b': return { label: 'Blue (b)', cls: 'gce-clut-chip--b' };
+        case 'y': return { label: 'Yellow (y)', cls: 'gce-clut-chip--y' };
+        case '_': return { label: 'Base (_)', cls: 'gce-clut-chip--blank' };
+        case 'd': return { label: 'Default Paint (d)', cls: 'gce-clut-chip--d' };
+        case 'u': return { label: 'Unique Paint (u)', cls: 'gce-clut-chip--u' };
+        default: return { label: ch, cls: 'gce-clut-chip--other' };
       }
     }
 
@@ -1544,7 +2322,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       const box = document.getElementById('clutVisualPreview');
       const str = String(clutStr || '').trim();
       if (!str) {
-        box.innerHTML = '<span class="text-xs text-slate-400 italic">No color channels assigned yet</span>';
+        box.innerHTML = '<span class="gce-help">No color channels assigned yet</span>';
         return;
       }
 
@@ -1552,15 +2330,15 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       box.innerHTML = segments.map((seg, idx) => {
         const chips = seg.split('').map(ch => {
           const info = getClutChipInfo(ch);
-          return `<span class="px-2 py-0.5 rounded-md text-xs font-semibold ${info.cls}">${escapeHtml(info.label)}</span>`;
+          return `<span class="gce-clut-chip ${info.cls}">${escapeHtml(info.label)}</span>`;
         }).join('');
         return `
-          <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-2xs">
-            <span class="text-[10px] font-semibold text-slate-400 mr-0.5">Group ${idx + 1}:</span>
-            ${chips || '<span class="text-xs text-slate-400">Empty</span>'}
+          <div class="gce-clut-group">
+            <span>Group ${idx + 1}:</span>
+            ${chips || '<span>Empty</span>'}
           </div>
         `;
-      }).join('<span class="text-slate-400 font-bold">•</span>');
+      }).join('<span>•</span>');
     }
 
     // =========================================================================
@@ -1673,7 +2451,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
 
     function updateMultiSelectBar() {
       const bar = document.getElementById('multiSelectBar');
-      bar.classList.toggle('hidden', !isMultiSelectMode);
+      bar.classList.toggle('gce-hidden', !isMultiSelectMode);
       document.getElementById('multiSelectCount').textContent = `${selectedIds.size} vehicle${selectedIds.size === 1 ? '' : 's'} selected`;
     }
 
@@ -1703,13 +2481,13 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
       document.getElementById('batchModalCount').textContent = selectedIds.size;
       document.getElementById('batchValueInput').value = '';
       updateBatchOperatorUI();
-      document.getElementById('batchEditModal').classList.remove('hidden');
+      document.getElementById('batchEditModal').classList.remove('gce-hidden');
     }
 
     function updateBatchOperatorUI() {
       const field = document.getElementById('batchFieldSelect').value;
       const isNum = NUMERIC_FIELDS.has(field);
-      document.getElementById('batchOpWrapper').classList.toggle('hidden', !isNum);
+      document.getElementById('batchOpWrapper').classList.toggle('gce-hidden', !isNum);
     }
 
     function applyBatchEdit() {
@@ -1796,7 +2574,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
 
     function openRawModal() {
       document.getElementById('rawCsvOutput').textContent = generateCsvString();
-      document.getElementById('rawCsvModal').classList.remove('hidden');
+      document.getElementById('rawCsvModal').classList.remove('gce-hidden');
     }
 
     function copyRawCsvToClipboard() {
@@ -1816,7 +2594,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
     }
 
     function openResetModal() {
-      document.getElementById('resetConfirmModal').classList.remove('hidden');
+      document.getElementById('resetConfirmModal').classList.remove('gce-hidden');
     }
 
     function confirmResetDefault() {
@@ -1831,7 +2609,7 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id).classList.add('gce-hidden');
     }
 
     // =========================================================================
@@ -1848,15 +2626,11 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      const cls = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : 'bg-slate-900 text-white';
-      el.className = `px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg transition-all duration-300 ${cls}`;
+      el.className = type === 'error' ? 'gce-toast gce-toast--error' : 'gce-toast';
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
+        el.remove();
       }, 2400);
     }
 
@@ -1883,3 +2657,4 @@ capri,CAPRI,300,5000,203,NO,R,1372,8,WATER,3,4300,1,2,0.25,35,10,3,21,300,1,1,0,
   </script>
 </body>
 </html>
+```[cite: 1, 2]
