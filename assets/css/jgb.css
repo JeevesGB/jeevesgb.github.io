@@ -1725,14 +1725,17 @@ hr {
 }
 
 .gce-brand-icon {
-  width: 40px;
-  height: 40px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 auto;
   background: var(--surface-2);
   border: 2px inset #ffffff;
-  font-size: 1.25rem;
+}
+
+.gce-brand-icon img {
+  display: block;
+  width: 61px;
+  height: 48px;
+  object-fit: cover;
 }
 
 .gce-title-row {
