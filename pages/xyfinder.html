@@ -4,103 +4,363 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XYFinder</title>
-    <!-- External Caffeine Opossum Games / Win98 stylesheet -->
-    <link rel="stylesheet" href="../assets/jgb.css">
+    <link rel="stylesheet" href="../assets/css/jgb.css">
+    <style>
+        .hidden { display: none !important; }
+
+        .xy-shell {
+            max-width: 1360px;
+            margin: var(--space-4) auto;
+            padding: 0 var(--space-4) var(--space-6);
+        }
+
+        .xy-header-panel {
+            margin-bottom: var(--space-3);
+        }
+
+        .xy-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+        }
+
+        .xy-brand-icon {
+            display: flex;
+            flex: 0 0 auto;
+            width: auto;
+            height: auto;
+            padding: 0;
+            background: var(--surface-2);
+            border: 2px inset #ffffff;
+        }
+
+        .xy-brand-icon img {
+            display: block;
+            width: 61px;
+            height: 48px;
+            object-fit: contain; /* use cover if you want edge-to-edge crop */
+        }
+
+
+        .xy-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: var(--space-3);
+            align-items: start;
+        }
+
+        .xy-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            padding: 6px 8px;
+            background: var(--surface-2);
+            border: 2px inset #ffffff;
+            margin-bottom: var(--space-2);
+        }
+
+        .xy-readout {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px;
+            background: #000000;
+            color: #00ff00;
+            border: 2px inset #808080;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            margin-bottom: var(--space-2);
+        }
+
+        .xy-readout-muted {
+            color: #c0c0c0;
+        }
+
+        .xy-swatch {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 1px solid #ffffff;
+            vertical-align: middle;
+            margin-right: 4px;
+            background: #000000;
+        }
+
+        .xy-viewport {
+            position: relative;
+            height: 62vh;
+            min-height: 360px;
+            overflow: auto;
+            background: #404040;
+            border: 2px inset #ffffff;
+            display: grid;
+            place-items: center;
+        }
+
+        .xy-empty {
+            text-align: center;
+            max-width: 400px;
+            padding: var(--space-4);
+            background: var(--surface);
+            border: 2px outset #ffffff;
+            color: var(--text);
+        }
+
+        .xy-empty h3 {
+            margin: 0 0 6px;
+            font-family: var(--font-ui);
+            font-size: 1rem;
+        }
+
+        .xy-empty p {
+            margin: 0 0 var(--space-3);
+            font-size: 0.875rem;
+        }
+
+        .xy-empty-actions {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .xy-stage {
+            position: relative;
+            cursor: crosshair;
+            user-select: none;
+        }
+
+        .xy-stage.pan-mode { cursor: grab; }
+        .xy-stage.panning { cursor: grabbing; }
+
+        .checkerboard {
+            background-image:
+                linear-gradient(45deg, #999 25%, transparent 25%),
+                linear-gradient(-45deg, #999 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #999 75%),
+                linear-gradient(-45deg, transparent 75%, #999 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+            background-color: #cccccc;
+        }
+
+        .xy-stage canvas {
+            display: block;
+        }
+
+        .crosshair-x,
+        .crosshair-y {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .crosshair-x {
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255, 255, 0, 0.85);
+        }
+
+        .crosshair-y {
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 0, 0.85);
+        }
+
+        .cursor-tooltip {
+            position: absolute;
+            z-index: 4;
+            pointer-events: none;
+            padding: 1px 5px;
+            background: var(--win-cream);
+            color: #000000;
+            border: 1px solid #000000;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .pins-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .pin-marker {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            min-width: 20px;
+            height: 20px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--win-navy);
+            color: #ffffff;
+            border: 2px solid #ffff00;
+            font-family: var(--font-ui);
+            font-size: 0.6875rem;
+            font-weight: bold;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .pin-marker.pin-highlight,
+        .gce-table tr.row-highlight td {
+            background: #ffff00 !important;
+            color: #000000 !important;
+        }
+
+        .xy-statusbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+        }
+
+        .xy-sidebar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+        }
+
+        .xy-clear-btn {
+            margin-left: auto;
+        }
+
+        .xy-table-wrap {
+            max-height: calc(62vh + 34px);
+            min-height: 360px;
+        }
+
+        .xy-empty-cell {
+            text-align: center;
+            padding: 24px 8px;
+            color: var(--muted);
+            font-family: var(--font-ui);
+            font-size: 0.8125rem;
+        }
+
+        .row-btn {
+            padding: 1px 6px;
+            font-size: 0.75rem;
+        }
+
+        .btn-active {
+            background: var(--win-navy);
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .xy-drop-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: grid;
+            place-items: center;
+            background: rgba(0, 0, 128, 0.72);
+            pointer-events: none;
+        }
+
+        .xy-drop-box {
+            padding: var(--space-5);
+            background: var(--surface);
+            color: var(--text);
+            border: 3px double #000000;
+            font-family: var(--font-ui);
+            font-weight: bold;
+        }
+
+        @media (max-width: 960px) {
+            .xy-workspace {
+                grid-template-columns: 1fr;
+            }
+            .xy-table-wrap {
+                max-height: 280px;
+                min-height: 0;
+            }
+        }
+    </style>
 </head>
 <body>
-
-    <div class="gce-shell">
-
-        <!-- Top Toolbar Panel -->
-        <header class="panel">
-            <h2 class="title">Image Coordinate Finder.exe</h2>
-            <div class="gce-topbar">
+    <div class="xy-shell">
+        <header class="panel xy-header-panel">
+            <h2 class="title">XYFinder</h2>
+            <div class="xy-topbar">
                 <div class="gce-brand">
-                    <div class="gce-brand-icon" aria-hidden="true">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="square" d="M12 2v20M2 12h20"/>
-                            <circle cx="12" cy="12" r="5"/>
-                        </svg>
+                    <div class="xy-brand-icon" aria-hidden="true">
+                        <img src="../assets/image/xyfinder.png" alt="">
                     </div>
                     <div>
                         <div class="gce-title-row">
-                            <h1 class="gce-h1">Image X/Y Coordinate Finder</h1>
+                            <h1 class="gce-h1">XYFinder</h1>
                             <span class="gce-code-pill" id="zoomLevelText">100%</span>
                         </div>
-                        <p class="gce-subtitle" id="imageMeta">No image loaded — Upload, drop a file, or load the calibration sample.</p>
+                        <p class="gce-subtitle" id="imageMeta">No image loaded — drop a file, upload, or load sample.</p>
                     </div>
                 </div>
 
-                <!-- Toolbar Actions -->
                 <div class="gce-actions">
                     <label class="gce-file-label gce-btn-primary">
-                        Upload Image...
+                        Upload...
                         <input type="file" id="fileInput" accept="image/*" class="hidden">
                     </label>
-                    <button type="button" id="loadSampleBtn">Sample Image</button>
-
-                    <div class="gce-btn-group">
-                        <button type="button" id="toggleCrosshairBtn" class="btn-active" title="Toggle Crosshair Guidelines">Crosshair</button>
-                        <button type="button" id="togglePanBtn" title="Toggle Pan / Drag Mode (or hold Space)">Pan</button>
-                        <button type="button" id="toggleModeBtn" title="Toggle Pixel vs Percentage Display">
-                            Unit: <strong id="modeBadge">PX</strong>
-                        </button>
-                    </div>
-
-                    <div class="gce-btn-group">
-                        <button type="button" id="zoomOutBtn" title="Zoom Out">-</button>
-                        <button type="button" id="zoomInBtn" title="Zoom In">+</button>
-                        <button type="button" id="fitBtn" title="Fit / Reset Zoom">Fit</button>
-                    </div>
+                    <button type="button" id="loadSampleBtn">Sample</button>
                 </div>
             </div>
         </header>
 
-        <!-- Main Workspace -->
-        <div class="coord-workspace">
+        <div class="xy-workspace">
+            <main class="panel">
+                <h2 class="title">Viewport</h2>
 
-            <!-- Left: Canvas Viewer Panel -->
-            <main class="panel coord-panel">
-                <h2 class="title">Canvas Viewport</h2>
-
-                <!-- Live Coordinate & Color Readout (Retro #000 / #00ff00) -->
-                <div class="readout-bar">
-                    <div class="readout-group">
-                        <div class="readout-item">
-                            <span class="readout-label">Pixel:</span>
-                            <span>X=<strong id="liveX">--</strong> Y=<strong id="liveY">--</strong></span>
-                        </div>
-                        <div class="readout-item">
-                            <span class="readout-label">Percent:</span>
-                            <span><strong id="liveXpct">--%</strong>, <strong id="liveYpct">--%</strong></span>
-                        </div>
-                        <div class="readout-item">
-                            <span class="readout-label">Color:</span>
-                            <span id="liveColorSwatch" class="color-swatch"></span>
-                            <strong id="liveHex">#------</strong>
-                            <span id="liveRgb" style="color:#c0c0c0;">rgb(--, --, --)</span>
-                        </div>
+                <div class="xy-toolbar">
+                    <div class="gce-btn-group">
+                        <button type="button" id="toggleCrosshairBtn" class="btn-active" title="Toggle Crosshair">Crosshair</button>
+                        <button type="button" id="togglePanBtn" title="Pan Mode (or hold Space)">Pan</button>
+                        <button type="button" id="toggleModeBtn" title="Toggle PX / %">
+                            Unit: <strong id="modeBadge">PX</strong>
+                        </button>
+                    </div>
+                    <div class="gce-btn-group">
+                        <button type="button" id="zoomOutBtn" title="Zoom Out">-</button>
+                        <button type="button" id="zoomInBtn" title="Zoom In">+</button>
+                        <button type="button" id="fitBtn" title="Fit to Viewport">Fit</button>
                     </div>
                 </div>
 
-                <!-- Scrollable Viewport -->
-                <div id="viewport" class="viewport">
+                <div class="xy-readout">
+                    <span>PX: <strong id="liveX">--</strong>, <strong id="liveY">--</strong></span>
+                    <span>%: <strong id="liveXpct">--%</strong>, <strong id="liveYpct">--%</strong></span>
+                    <span>
+                        <span id="liveColorSwatch" class="xy-swatch"></span>
+                        <strong id="liveHex">#------</strong>
+                        <span id="liveRgb" class="xy-readout-muted">rgb(--, --, --)</span>
+                    </span>
+                </div>
 
-                    <!-- Empty State -->
-                    <div id="emptyState" class="empty-state">
-                        <h2>Ready to Inspect Image</h2>
-                        <p>Drag &amp; drop any PNG, JPG, GIF, WebP, or SVG onto this window, choose a file, or load the built-in calibration sample.</p>
-                        <div class="empty-actions">
+                <div id="viewport" class="xy-viewport">
+                    <div id="emptyState" class="xy-empty">
+                        <h3>Ready to Inspect</h3>
+                        <p>Drop an image anywhere on this page, upload a file, or load the sample grid.</p>
+                        <div class="xy-empty-actions">
                             <label class="gce-file-label gce-btn-primary">
                                 Choose File...
                                 <input type="file" id="emptyFileInput" accept="image/*" class="hidden">
                             </label>
-                            <button type="button" id="emptySampleBtn">Load Sample Image</button>
+                            <button type="button" id="emptySampleBtn">Load Sample</button>
                         </div>
                     </div>
 
-                    <!-- Canvas Stage -->
-                    <div id="canvasStage" class="canvas-stage checkerboard hidden">
+                    <div id="canvasStage" class="xy-stage checkerboard hidden">
                         <canvas id="mainCanvas"></canvas>
                         <div id="crosshairX" class="crosshair-x hidden"></div>
                         <div id="crosshairY" class="crosshair-y hidden"></div>
@@ -109,66 +369,54 @@
                     </div>
                 </div>
 
-                <!-- Win98 Status Bar -->
-                <div class="win98-statusbar">
-                    <span id="statusText">Click image to drop a pin • Scroll wheel to zoom • Enable Pan (or hold Space) to drag</span>
+                <div class="win98-statusbar xy-statusbar">
+                    <span>Click to pin • Wheel to zoom • Space/Pan to drag</span>
                     <span>Pins: <strong id="statusPinCount">0</strong></span>
                 </div>
             </main>
 
-            <!-- Right: Logged Coordinates Panel -->
-            <aside class="panel coord-panel">
-                <h2 class="title">Pinned Coordinates Log</h2>
+            <aside class="panel">
+                <h2 class="title">Pinned Coordinates</h2>
 
-                <div class="sidebar-actions">
-                    <button type="button" id="copyCsvBtn" disabled>Copy CSV</button>
-                    <button type="button" id="copyJsonBtn" disabled>Copy JSON</button>
-                    <button type="button" id="clearPinsBtn" class="gce-btn-danger" disabled style="margin-left:auto;">Clear Pins</button>
+                <div class="xy-sidebar-actions">
+                    <button type="button" id="copyCsvBtn" disabled>CSV</button>
+                    <button type="button" id="copyJsonBtn" disabled>JSON</button>
+                    <button type="button" id="clearPinsBtn" class="gce-btn-danger xy-clear-btn" disabled>Clear</button>
                 </div>
 
-                <div class="gce-table-wrap">
+                <div class="gce-table-wrap xy-table-wrap">
                     <table class="gce-table">
                         <thead>
                             <tr>
                                 <th>#</th>
                                 <th id="colXHeader">X, Y (px)</th>
                                 <th>Color</th>
-                                <th style="text-align:right;">Act</th>
+                                <th class="gce-center-col">Act</th>
                             </tr>
                         </thead>
                         <tbody id="pinsTableBody">
                             <tr>
-                                <td colspan="4" style="text-align:center; padding: 24px 8px; color: #333333; font-family: Verdana, sans-serif;">
-                                    No pins dropped yet. Click anywhere on the image to record coordinates.
-                                </td>
+                                <td colspan="4" class="xy-empty-cell">No pins yet. Click the image to log points.</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="win98-statusbar">
-                    <span>Hover a row or pin to highlight</span>
+                <div class="win98-statusbar xy-statusbar">
+                    <span>Hover row/pin to highlight</span>
                     <span id="pinCountBadge" class="gce-code-pill">0</span>
                 </div>
             </aside>
         </div>
     </div>
 
-    <!-- Drag-and-Drop Overlay -->
-    <div id="dropOverlay" class="drop-overlay hidden">
-        <div>
-            <h2>DROP IMAGE HERE</h2>
-            <p style="font-family: var(--font-mono); font-size: 13px;">Supports PNG, JPG, GIF, WebP, SVG</p>
-        </div>
+    <div id="dropOverlay" class="xy-drop-overlay hidden" aria-hidden="true">
+        <div class="xy-drop-box">Drop image to inspect</div>
     </div>
 
-    <!-- Win98 Toast Notification Stack -->
     <div id="toastStack" class="gce-toast-stack"></div>
 
     <script>
-        /**
-         * Application State
-         */
         const state = {
             image: null,
             naturalWidth: 0,
@@ -183,14 +431,11 @@
             panStartY: 0,
             scrollStartX: 0,
             scrollStartY: 0,
-            displayMode: 'px', // 'px' or 'pct'
+            displayMode: 'px',
             pins: [],
             nextPinId: 1
         };
 
-        /**
-         * DOM References
-         */
         const els = {
             fileInput: document.getElementById('fileInput'),
             emptyFileInput: document.getElementById('emptyFileInput'),
@@ -235,48 +480,41 @@
         const offscreenCanvas = document.createElement('canvas');
         const offscreenCtx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
 
-        /**
-         * Show a Win98-style toast notification
-         */
         function showToast(message, isError = false) {
             const toast = document.createElement('div');
             toast.className = 'gce-toast' + (isError ? ' gce-toast--error' : '');
             toast.textContent = message;
             els.toastStack.appendChild(toast);
-            setTimeout(() => {
-                toast.remove();
-            }, 2400);
+            setTimeout(() => toast.remove(), 2200);
         }
 
-        /**
-         * Copy text to clipboard (iframe-safe fallback)
-         */
         function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
             const textarea = document.createElement('textarea');
             textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
+            textarea.style.cssText = 'position:fixed;opacity:0';
             document.body.appendChild(textarea);
             textarea.select();
             try {
                 document.execCommand('copy');
                 showToast(successMsg);
-            } catch (err) {
+            } catch {
                 showToast('Failed to copy text', true);
             }
-            document.body.removeChild(textarea);
+            textarea.remove();
         }
 
-        /**
-         * RGB to HEX helper
-         */
         function rgbToHex(r, g, b) {
             return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
         }
 
-        /**
-         * Load an HTMLImageElement into the app
-         */
         function setLoadedImage(img, name = 'image.png') {
             state.image = img;
             state.naturalWidth = img.naturalWidth || img.width;
@@ -296,12 +534,9 @@
 
             renderPinsTable();
             fitImageToScreen();
-            showToast(`Loaded ${name} (${state.naturalWidth}×${state.naturalHeight})`);
+            showToast(`Loaded ${name}`);
         }
 
-        /**
-         * Read a File object from picker or drop
-         */
         function handleFile(file) {
             if (!file || !file.type.startsWith('image/')) {
                 showToast('Please select a valid image file.', true);
@@ -317,41 +552,28 @@
             reader.readAsDataURL(file);
         }
 
-        /**
-         * Built-in Calibration Sample Image Generator
-         */
         function loadSampleImage() {
-            const w = 800;
-            const h = 520;
+            const w = 800, h = 520;
             const sample = document.createElement('canvas');
             sample.width = w;
             sample.height = h;
             const ctx = sample.getContext('2d');
 
-            // Classic teal-to-navy background
             const grad = ctx.createLinearGradient(0, 0, w, h);
             grad.addColorStop(0, '#000080');
             grad.addColorStop(1, '#018674');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, w, h);
 
-            // Grid every 40px
             ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-            ctx.lineWidth = 1;
-            for (let x = 0; x <= w; x += 40) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-            }
-            for (let y = 0; y <= h; y += 40) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-            }
+            for (let x = 0; x <= w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y <= h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-            // Center cross axes
             ctx.strokeStyle = '#ffff00';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
 
-            // Target markers
             const drawTarget = (cx, cy, r, color, label) => {
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 3;
@@ -370,30 +592,11 @@
             drawTarget(160, 380, 32, '#00ffff', 'C (160,380)');
             drawTarget(640, 380, 32, '#ff00ff', 'D (640,380)');
 
-            // Color calibration strip
-            const colors = ['#ff0000', '#ff9900', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#9900cc', '#ffffff'];
-            const barW = 36;
-            const startX = (w - colors.length * barW) / 2;
-            colors.forEach((c, i) => {
-                ctx.fillStyle = c;
-                ctx.fillRect(startX + i * barW, 20, barW, 20);
-                ctx.strokeStyle = '#000000';
-                ctx.strokeRect(startX + i * barW, 20, barW, 20);
-            });
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 16px Verdana, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('800 × 520 Calibration Sample', w / 2, h - 22);
-
             const img = new Image();
             img.onload = () => setLoadedImage(img, 'sample_calibration.png');
             img.src = sample.toDataURL('image/png');
         }
 
-        /**
-         * Draw image onto display canvas at current zoom
-         */
         function renderCanvas() {
             if (!state.image) return;
             const displayW = Math.max(1, Math.round(state.naturalWidth * state.zoom));
@@ -414,11 +617,10 @@
 
         function fitImageToScreen() {
             if (!state.image) return;
-            const pad = 40;
+            const pad = 32;
             const availW = Math.max(100, els.viewport.clientWidth - pad);
             const availH = Math.max(100, els.viewport.clientHeight - pad);
-            state.zoom = Math.min(availW / state.naturalWidth, availH / state.naturalHeight, 1);
-            if (state.zoom < 0.05) state.zoom = 0.05;
+            state.zoom = Math.min(1, Math.max(0.05, Math.min(availW / state.naturalWidth, availH / state.naturalHeight)));
             renderCanvas();
         }
 
@@ -428,9 +630,6 @@
             renderCanvas();
         }
 
-        /**
-         * Compute natural X/Y coordinates & pixel color under cursor
-         */
         function getCanvasCoords(e) {
             const rect = els.mainCanvas.getBoundingClientRect();
             const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
@@ -442,44 +641,38 @@
             const xPct = (natX / Math.max(1, state.naturalWidth - 1)) * 100;
             const yPct = (natY / Math.max(1, state.naturalHeight - 1)) * 100;
 
-            let hex = '#000000';
-            let rgb = 'rgb(0, 0, 0)';
+            let hex = '#000000', rgb = 'rgb(0, 0, 0)';
             try {
-                const pixel = offscreenCtx.getImageData(natX, natY, 1, 1).data;
-                hex = rgbToHex(pixel[0], pixel[1], pixel[2]);
-                rgb = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
-            } catch (err) {
-                // ignore if tainted
-            }
+                const [r, g, b] = offscreenCtx.getImageData(natX, natY, 1, 1).data;
+                hex = rgbToHex(r, g, b);
+                rgb = `rgb(${r}, ${g}, ${b})`;
+            } catch {}
+
             return { relX, relY, natX, natY, xPct, yPct, hex, rgb };
         }
 
-        /**
-         * Highlight matching pin & table row
-         */
         function setHighlightPin(id, active) {
-            const marker = els.pinsLayer.querySelector(`[data-pin-id="${id}"]`);
-            const row = els.pinsTableBody.querySelector(`[data-row-id="${id}"]`);
-            if (marker) marker.classList.toggle('pin-highlight', active);
-            if (row) row.classList.toggle('row-highlight', active);
+            els.pinsLayer.querySelector(`[data-pin-id="${id}"]`)?.classList.toggle('pin-highlight', active);
+            els.pinsTableBody.querySelector(`[data-row-id="${id}"]`)?.classList.toggle('row-highlight', active);
         }
 
-        /**
-         * Render numbered marker pins on the canvas overlay
-         */
+        function formatPinCoord(pin, decimals = 1) {
+            return state.displayMode === 'px'
+                ? `${pin.x}, ${pin.y}`
+                : `${pin.xPct.toFixed(decimals)}%, ${pin.yPct.toFixed(decimals)}%`;
+        }
+
         function renderPinsOverlay() {
             els.pinsLayer.innerHTML = '';
             if (!state.image) return;
 
             state.pins.forEach(pin => {
-                const leftPx = (pin.x / state.naturalWidth) * els.mainCanvas.width;
-                const topPx = (pin.y / state.naturalHeight) * els.mainCanvas.height;
-
-                const marker = document.createElement('div');
+                const marker = document.createElement('button');
+                marker.type = 'button';
                 marker.className = 'pin-marker';
                 marker.dataset.pinId = pin.id;
-                marker.style.left = `${leftPx}px`;
-                marker.style.top = `${topPx}px`;
+                marker.style.left = `${(pin.x / state.naturalWidth) * els.mainCanvas.width}px`;
+                marker.style.top = `${(pin.y / state.naturalHeight) * els.mainCanvas.height}px`;
                 marker.title = `Pin #${pin.id}: (${pin.x}, ${pin.y}) ${pin.hex}`;
                 marker.textContent = pin.id;
 
@@ -487,9 +680,7 @@
                 marker.addEventListener('mouseleave', () => setHighlightPin(pin.id, false));
                 marker.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const val = state.displayMode === 'px'
-                        ? `${pin.x}, ${pin.y}`
-                        : `${pin.xPct.toFixed(2)}%, ${pin.yPct.toFixed(2)}%`;
+                    const val = formatPinCoord(pin, 2);
                     copyToClipboard(val, `Copied Pin #${pin.id}: ${val}`);
                 });
 
@@ -497,9 +688,6 @@
             });
         }
 
-        /**
-         * Render sidebar log table
-         */
         function renderPinsTable() {
             const count = state.pins.length;
             els.pinCountBadge.textContent = count;
@@ -510,93 +698,82 @@
             els.colXHeader.textContent = state.displayMode === 'px' ? 'X, Y (px)' : 'X%, Y%';
 
             if (count === 0) {
-                els.pinsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="4" style="text-align:center; padding: 24px 8px; color: #333333; font-family: Verdana, sans-serif;">
-                            No pins dropped yet. Click anywhere on the image to record coordinates.
-                        </td>
-                    </tr>`;
+                els.pinsTableBody.innerHTML = '<tr><td colspan="4" class="xy-empty-cell">No pins yet. Click the image to log points.</td></tr>';
                 return;
             }
 
-            els.pinsTableBody.innerHTML = state.pins.map(pin => {
-                const coordText = state.displayMode === 'px'
-                    ? `${pin.x}, ${pin.y}`
-                    : `${pin.xPct.toFixed(1)}%, ${pin.yPct.toFixed(1)}%`;
-                const copyVal = state.displayMode === 'px'
-                    ? `${pin.x}, ${pin.y}`
-                    : `${pin.xPct.toFixed(2)}%, ${pin.yPct.toFixed(2)}%`;
-
-                return `
-                    <tr data-row-id="${pin.id}" onmouseenter="setHighlightPin(${pin.id}, true)" onmouseleave="setHighlightPin(${pin.id}, false)">
-                        <td><strong>#${pin.id}</strong></td>
-                        <td>${coordText}</td>
-                        <td>
-                            <span class="color-swatch" style="width:11px;height:11px;border-color:#000;background:${pin.hex};"></span>
-                            ${pin.hex}
-                        </td>
-                        <td style="text-align:right; white-space:nowrap;">
-                            <button type="button" class="row-btn" onclick="copySinglePin('${copyVal}', ${pin.id})" title="Copy">Copy</button>
-                            <button type="button" class="row-btn gce-btn-danger" onclick="removePin(${pin.id})" title="Delete">&times;</button>
-                        </td>
-                    </tr>`;
-            }).join('');
+            els.pinsTableBody.innerHTML = state.pins.map(pin => `
+                <tr data-row-id="${pin.id}">
+                    <td><strong>#${pin.id}</strong></td>
+                    <td>${formatPinCoord(pin, 1)}</td>
+                    <td><span class="xy-swatch" style="background:${pin.hex}"></span>${pin.hex}</td>
+                    <td class="gce-center-col">
+                        <button type="button" class="row-btn" data-action="copy" data-id="${pin.id}">Copy</button>
+                        <button type="button" class="row-btn gce-btn-danger" data-action="delete" data-id="${pin.id}">&times;</button>
+                    </td>
+                </tr>
+            `).join('');
         }
 
-        window.setHighlightPin = setHighlightPin;
-        window.copySinglePin = function(val, id) {
-            copyToClipboard(val, `Pin #${id} copied: ${val}`);
-        };
-        window.removePin = function(id) {
-            state.pins = state.pins.filter(p => p.id !== id);
-            renderPinsOverlay();
-            renderPinsTable();
-        };
+        els.pinsTableBody.addEventListener('mouseover', (e) => {
+            const row = e.target.closest('tr[data-row-id]');
+            if (row) setHighlightPin(Number(row.dataset.rowId), true);
+        });
+        els.pinsTableBody.addEventListener('mouseout', (e) => {
+            const row = e.target.closest('tr[data-row-id]');
+            if (row) setHighlightPin(Number(row.dataset.rowId), false);
+        });
+        els.pinsTableBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = Number(btn.dataset.id);
+            const pin = state.pins.find(p => p.id === id);
+            if (!pin) return;
 
-        /**
-         * Pan Mode Helpers
-         */
+            if (btn.dataset.action === 'copy') {
+                const val = formatPinCoord(pin, 2);
+                copyToClipboard(val, `Pin #${id} copied: ${val}`);
+            } else if (btn.dataset.action === 'delete') {
+                state.pins = state.pins.filter(p => p.id !== id);
+                renderPinsOverlay();
+                renderPinsTable();
+            }
+        });
+
         function updatePanCursor() {
             const active = state.panMode || state.spaceDown;
             els.canvasStage.classList.toggle('pan-mode', active);
             els.togglePanBtn.classList.toggle('btn-active', state.panMode);
         }
 
-        // File inputs
-        els.fileInput.addEventListener('change', (e) => {
+        const onFileChange = (e) => {
             if (e.target.files[0]) handleFile(e.target.files[0]);
             e.target.value = '';
-        });
-        els.emptyFileInput.addEventListener('change', (e) => {
-            if (e.target.files[0]) handleFile(e.target.files[0]);
-            e.target.value = '';
-        });
-
-        // Sample image buttons
+        };
+        els.fileInput.addEventListener('change', onFileChange);
+        els.emptyFileInput.addEventListener('change', onFileChange);
         els.loadSampleBtn.addEventListener('click', loadSampleImage);
         els.emptySampleBtn.addEventListener('click', loadSampleImage);
 
-        // Drag and Drop
-        ['dragenter', 'dragover'].forEach(evtName => {
-            window.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                els.dropOverlay.classList.remove('hidden');
-            });
+        let dragDepth = 0;
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragDepth++;
+            els.dropOverlay.classList.remove('hidden');
         });
-        ['dragleave', 'drop'].forEach(evtName => {
-            window.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                if (evtName === 'drop' || e.relatedTarget === null) {
-                    els.dropOverlay.classList.add('hidden');
-                }
-            });
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('dragleave', () => {
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) els.dropOverlay.classList.add('hidden');
         });
         window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragDepth = 0;
+            els.dropOverlay.classList.add('hidden');
             const file = e.dataTransfer.files[0];
             if (file) handleFile(file);
         });
 
-        // Spacebar temporary pan
         window.addEventListener('keydown', (e) => {
             if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
                 e.preventDefault();
@@ -613,7 +790,6 @@
             }
         });
 
-        // Canvas Pan Dragging
         els.canvasStage.addEventListener('mousedown', (e) => {
             if ((state.panMode || state.spaceDown) && state.image) {
                 state.isPanning = true;
@@ -627,22 +803,16 @@
         });
 
         window.addEventListener('mousemove', (e) => {
-            if (state.isPanning) {
-                const dx = e.clientX - state.panStartX;
-                const dy = e.clientY - state.panStartY;
-                els.viewport.scrollLeft = state.scrollStartX - dx;
-                els.viewport.scrollTop = state.scrollStartY - dy;
-            }
+            if (!state.isPanning) return;
+            els.viewport.scrollLeft = state.scrollStartX - (e.clientX - state.panStartX);
+            els.viewport.scrollTop = state.scrollStartY - (e.clientY - state.panStartY);
         });
 
         window.addEventListener('mouseup', () => {
-            if (state.isPanning) {
-                state.isPanning = false;
-                els.canvasStage.classList.remove('panning');
-            }
+            state.isPanning = false;
+            els.canvasStage.classList.remove('panning');
         });
 
-        // Live Crosshair + Readouts
         els.canvasStage.addEventListener('mousemove', (e) => {
             if (!state.image || state.isPanning) return;
             const c = getCanvasCoords(e);
@@ -655,14 +825,12 @@
             els.liveHex.textContent = c.hex;
             els.liveRgb.textContent = c.rgb;
 
-            if (state.showCrosshair && !(state.panMode || state.spaceDown)) {
-                els.crosshairX.classList.remove('hidden');
-                els.crosshairY.classList.remove('hidden');
+            const showGuides = state.showCrosshair && !(state.panMode || state.spaceDown);
+            els.crosshairX.classList.toggle('hidden', !showGuides);
+            els.crosshairY.classList.toggle('hidden', !showGuides);
+            if (showGuides) {
                 els.crosshairX.style.left = `${c.relX}px`;
                 els.crosshairY.style.top = `${c.relY}px`;
-            } else {
-                els.crosshairX.classList.add('hidden');
-                els.crosshairY.classList.add('hidden');
             }
 
             els.cursorTooltip.classList.remove('hidden');
@@ -682,7 +850,6 @@
             els.cursorTooltip.classList.add('hidden');
         });
 
-        // Click to drop pin (ignored in Pan mode)
         els.canvasStage.addEventListener('click', (e) => {
             if (!state.image || state.panMode || state.spaceDown) return;
             const c = getCanvasCoords(e);
@@ -699,7 +866,6 @@
             renderPinsTable();
         });
 
-        // Mouse wheel zoom
         els.viewport.addEventListener('wheel', (e) => {
             if (!state.image) return;
             if (e.ctrlKey || e.metaKey || !state.panMode) {
@@ -708,7 +874,6 @@
             }
         }, { passive: false });
 
-        // Toolbar buttons
         els.toggleCrosshairBtn.addEventListener('click', () => {
             state.showCrosshair = !state.showCrosshair;
             els.toggleCrosshairBtn.classList.toggle('btn-active', state.showCrosshair);
@@ -733,7 +898,6 @@
         els.zoomOutBtn.addEventListener('click', () => adjustZoom(0.8));
         els.fitBtn.addEventListener('click', fitImageToScreen);
 
-        // Export & Clear
         els.clearPinsBtn.addEventListener('click', () => {
             state.pins = [];
             state.nextPinId = 1;
@@ -744,23 +908,18 @@
 
         els.copyCsvBtn.addEventListener('click', () => {
             const header = 'ID,X,Y,X%,Y%,HEX,RGB';
-            const rows = state.pins.map(p =>
-                `${p.id},${p.x},${p.y},${p.xPct.toFixed(2)}%,${p.yPct.toFixed(2)}%,${p.hex},"${p.rgb}"`
-            );
-            copyToClipboard([header, ...rows].join('\n'), 'Copied all pins as CSV!');
+            const rows = state.pins.map(p => `${p.id},${p.x},${p.y},${p.xPct.toFixed(2)}%,${p.yPct.toFixed(2)}%,${p.hex},"${p.rgb}"`);
+            copyToClipboard([header, ...rows].join('\n'), 'Copied CSV!');
         });
 
         els.copyJsonBtn.addEventListener('click', () => {
             const data = state.pins.map(p => ({
-                id: p.id,
-                x: p.x,
-                y: p.y,
+                id: p.id, x: p.x, y: p.y,
                 xPercent: Number(p.xPct.toFixed(2)),
                 yPercent: Number(p.yPct.toFixed(2)),
-                hex: p.hex,
-                rgb: p.rgb
+                hex: p.hex, rgb: p.rgb
             }));
-            copyToClipboard(JSON.stringify(data, null, 2), 'Copied all pins as JSON!');
+            copyToClipboard(JSON.stringify(data, null, 2), 'Copied JSON!');
         });
 
         window.addEventListener('resize', () => {
