@@ -1,0 +1,176 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0b5f5f url("../image/mainbg.png") center / contain no-repeat;
+  font: 12px Tahoma,"MS Sans Serif",sans-serif;
+  color: #000;
+}
+
+#icons {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  height: calc(100% - 30px);
+  padding: 8px;
+  gap: 6px;
+  overflow: auto;
+}
+
+.icon {
+  width: 84px;
+  text-align: center;
+  color: #fff;
+  text-decoration: none;
+  padding: 4px;
+}
+
+.icon img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.icon:hover span,
+.icon:focus span {
+  background: #000080;
+  outline: 1px dotted #fff;
+}
+
+.raised,
+.win,
+#bar,
+#menu,
+button {
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  box-shadow: inset -1px -1px #808080;
+}
+
+button {
+  font: inherit;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+button:active,
+button.on {
+  border-color: #000 #fff #fff #000;
+}
+
+.win {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  width: min(720px,96vw);
+  height: min(500px,80vh);
+  resize: both;
+  overflow: hidden;
+}
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg,#000080,#1084d0);
+  color: #fff;
+  font-weight: bold;
+  padding: 2px 3px;
+  cursor: move;
+  touch-action: none;
+}
+
+.title button {
+  padding: 0 5px;
+  margin-left: 2px;
+}
+
+.win iframe,
+.win .body {
+  flex: 1;
+  border: 0;
+  background: #fff;
+  margin-top: 2px;
+  width: 100%;
+}
+
+.body {
+  padding: 12px;
+  font-size: 14px;
+  overflow: auto;
+}
+
+#bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  z-index: 9999;
+}
+
+#tasks {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  overflow: hidden;
+}
+
+#tasks button {
+  width: 140px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+}
+
+#clock {
+  padding: 4px 8px;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+
+#menu {
+  position: fixed;
+  bottom: 30px;
+  left: 2px;
+  z-index: 9999;
+  padding: 3px;
+  min-width: 170px;
+}
+
+#menu a {
+  display: block;
+  padding: 6px 12px;
+  color: #000;
+  text-decoration: none;
+}
+
+#menu a:hover {
+  background: #000080;
+  color: #fff;
+}
+
+[hidden] {
+  display: none!important;
+}
+
+#socials {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
