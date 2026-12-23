@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDS &harr; PNG Converter</title>
+  <link rel="stylesheet" href="../../../assets/css/jgb.css" />
+  <link rel="stylesheet" href="css.css" />
+</head>
+<body class="dds-page">
+  <div class="dds-shell">
+    <header class="panel dds-header">
+      <h1 class="title dds-window-title">DDS &harr; PNG Converter</h1>
+      <div class="dds-header-body">
+        <div>
+          <p class="dds-lead">
+            Convert a .dds Image file to .png and back.
+          </p>
+        </div>
+        <div class="dds-compat-badge">
+          DX9 Compatible &middot; DXT1 / DXT3 / DXT5 / RGBA32
+        </div>
+      </div>
+    </header>
+
+    <main class="dds-grid">
+      <!-- PANEL 1: DDS -> PNG -->
+      <section class="panel dds-panel">
+        <div class="dds-panel-head">
+          <h2 class="title dds-window-title">DDS &rarr; PNG</h2>
+          <span class="dds-tag dds-tag--decode">Decode</span>
+        </div>
+
+        <div id="ddsDropZone" class="dds-dropzone" role="button" tabindex="0" aria-label="Drop a DDS file or click to browse">
+          <input id="ddsFileInput" type="file" accept=".dds" class="dds-sr-only" />
+          <svg class="dds-upload-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+          <p class="dds-drop-title">Drop a <code class="dds-code">.dds</code> file here</p>
+          <p class="dds-drop-sub">or click to browse</p>
+        </div>
+
+        <div id="ddsStatus" class="dds-status dds-hidden" role="status" aria-live="polite"></div>
+
+        <div id="ddsInfo" class="dds-meta dds-meta--4 dds-hidden">
+          <div class="dds-meta-cell">
+            <div class="dds-meta-label">Dimensions</div>
+            <div id="ddsDims" class="dds-meta-value">&mdash;</div>
+          </div>
+          <div class="dds-meta-cell">
+            <div class="dds-meta-label">Format</div>
+            <div id="ddsFmt" class="dds-meta-value">&mdash;</div>
+          </div>
+          <div class="dds-meta-cell">
+            <div class="dds-meta-label">Mipmaps</div>
+            <div id="ddsMips" class="dds-meta-value">&mdash;</div>
+          </div>
+          <div class="dds-meta-cell">
+            <div class="dds-meta-label">File Size</div>
+            <div id="ddsSize" class="dds-meta-value">&mdash;</div>
+          </div>
+        </div>
+
+        <div class="checkerboard dds-preview">
+          <canvas id="ddsPreviewCanvas" class="dds-canvas"></canvas>
+          <span id="ddsPlaceholder" class="dds-placeholder">Preview will appear here</span>
+        </div>
+
+        <button id="downloadPngBtn" type="button" disabled class="dds-action-btn dds-action-btn--decode">
+          Download PNG
+        </button>
+      </section>
+
+      <!-- PANEL 2: PNG -> DDS -->
+      <section class="panel dds-panel">
+        <div class="dds-panel-head">
+          <h2 class="title dds-window-title">PNG &rarr; DDS</h2>
+          <span class="dds-tag dds-tag--encode">Encode</span>
+        </div>
+
+        <div id="pngDropZone" class="dds-dropzone dds-dropzone--encode" role="button" tabindex="0" aria-label="Drop a PNG, JPG, or BMP file or click to browse">
+          <input id="pngFileInput" type="file" accept=".png,.jpg,.jpeg,.bmp" class="dds-sr-only" />
+          <svg class="dds-upload-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+          <p class="dds-drop-title">
+            Drop a <code class="dds-code">.png</code> / <code class="dds-code">.jpg</code> / <code class="dds-code">.bmp</code> here
+          </p>
+          <p class="dds-drop-sub">or click to browse</p>
+        </div>
+
+        <div id="pngStatus" class="dds-status dds-hidden" role="status" aria-live="polite"></div>
+
+        <div id="pngInfo" class="dds-meta dds-meta--2 dds-hidden">
+          <div class="dds-meta-cell">
+            <div class="dds-meta-label">Dimensions</div>
+            <div id="pngDims" class="dds-meta-value">&mdash;</div>
+          </div>
+          <div class="dds-meta-cell">
+            <div class="dds-meta-label">Source File</div>
+            <div id="pngName" class="dds-meta-value dds-truncate">&mdash;</div>
+          </div>
+        </div>
+
+        <div class="checkerboard dds-preview">
+          <canvas id="pngPreviewCanvas" class="dds-canvas"></canvas>
+          <span id="pngPlaceholder" class="dds-placeholder">Preview will appear here</span>
+        </div>
+
+        <div class="dds-options">
+          <div class="dds-field">
+            <label for="ddsExportFormat" class="dds-label">Output DDS Format</label>
+            <select id="ddsExportFormat" class="dds-select">
+              <option value="DXT5">DXT5 (BC3 - Alpha / smooth transparency)</option>
+              <option value="DXT1">DXT1 (BC1 - Opaque / smaller file)</option>
+              <option value="RGBA32">Uncompressed RGBA32 (32-bit, lossless)</option>
+            </select>
+          </div>
+          <label class="dds-checkbox-row">
+            <input id="generateMipmaps" type="checkbox" checked />
+            <span>
+              Generate mipmaps
+              <span class="dds-muted">(downscales 2&times; per level until 1&times;1)</span>
+            </span>
+          </label>
+        </div>
+
+        <button id="downloadDdsBtn" type="button" disabled class="dds-action-btn dds-action-btn--encode">
+          Download DDS
+        </button>
+      </section>
+    </main>
+
+    <footer>
+      Tip: For Photoshop 7.0, export your edited texture as a 32-bit <code>.png</code> with transparency, then convert it back to <code>DXT5</code> or <code>DXT1</code> here.
+    </footer>
+  </div>
+
+  <script src="js.js"></script>
+</body>
+</html>

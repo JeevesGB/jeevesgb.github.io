@@ -1,0 +1,341 @@
+/* DDS <-> PNG Converter companion styles (layered on top of jgb.css) */
+
+.dds-hidden {
+  display: none !important;
+}
+
+.dds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dds-shell {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+.dds-header {
+  margin-bottom: var(--space-5);
+}
+
+.dds-window-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dds-header-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dds-lead {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.dds-compat-badge {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  border: 2px inset #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.dds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.dds-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dds-panel-head {
+  position: relative;
+}
+
+.dds-tag {
+  position: absolute;
+  top: 2px;
+  right: 78px;
+  padding: 1px 7px;
+  border: 1px solid #000000;
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.dds-tag--decode {
+  background: var(--win-cream);
+  color: var(--win-navy);
+}
+
+.dds-tag--encode {
+  background: #ccffcc;
+  color: #004400;
+}
+
+.dds-dropzone {
+  border: 2px dashed var(--border-strong);
+  background: #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: var(--space-4);
+}
+
+.dds-dropzone:hover,
+.dds-dropzone--dragover {
+  background: var(--accent-soft);
+  border-color: var(--win-navy);
+}
+
+.dds-dropzone--encode:hover,
+.dds-dropzone--encode.dds-dropzone--dragover {
+  border-color: #006600;
+}
+
+.dds-upload-icon {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto var(--space-2);
+  color: var(--muted);
+}
+
+.dds-drop-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: bold;
+  color: var(--text-strong);
+}
+
+.dds-drop-sub {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.dds-code {
+  font-family: var(--font-mono);
+  color: var(--win-navy);
+  font-weight: bold;
+}
+
+.dds-status {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 2px inset #ffffff;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.dds-status--info {
+  background: var(--win-cream);
+  color: var(--win-navy);
+}
+
+.dds-status--success {
+  background: #e6ffe6;
+  color: #005500;
+}
+
+.dds-status--error {
+  background: #ffe6e6;
+  color: #800000;
+}
+
+.dds-meta {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.dds-meta--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dds-meta--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dds-meta-cell {
+  padding: var(--space-2);
+  background: var(--surface-2);
+  border: 2px inset #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  min-width: 0;
+}
+
+.dds-meta-label {
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.dds-meta-value {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: var(--text-strong);
+}
+
+.dds-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Custom checkerboard background for transparency previews */
+.checkerboard {
+  background-color: #808080;
+  background-image:
+    linear-gradient(45deg, #c0c0c0 25%, transparent 25%),
+    linear-gradient(-45deg, #c0c0c0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #c0c0c0 75%),
+    linear-gradient(-45deg, transparent 75%, #c0c0c0 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.dds-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 220px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+  border: 2px inset #ffffff;
+  box-shadow: inset 1px 1px 0 #404040;
+}
+
+.dds-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+.dds-placeholder {
+  padding: 2px 8px;
+  background: var(--win-cream);
+  border: 1px solid #000000;
+  color: #000000;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+}
+
+.dds-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 2px inset #ffffff;
+}
+
+.dds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dds-label {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: var(--text-strong);
+}
+
+.dds-select {
+  width: 100%;
+}
+
+.dds-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dds-muted {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.dds-action-btn {
+  width: 100%;
+  padding: 8px 14px;
+  font-weight: bold;
+}
+
+.dds-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dds-action-btn--decode:not(:disabled) {
+  background: var(--win-navy);
+  color: #ffffff;
+}
+
+.dds-action-btn--encode:not(:disabled) {
+  background: #006600;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .dds-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dds-meta--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .dds-tag {
+    display: none;
+  }
+
+  .dds-meta--4,
+  .dds-meta--2 {
+    grid-template-columns: 1fr;
+  }
+}
