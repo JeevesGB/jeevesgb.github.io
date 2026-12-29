@@ -12,7 +12,8 @@ const projects=[
   ["JFS Editor","https://jeevesgb.itch.io/jfs-editor", "assets/image/jfs.png"],
   ["J2OBJ", "https://jeevesgb.itch.io/j2obj", "assets/image/j2obj.png"],
   ["iniEdit", "https://github.com/JeevesGB/iniEdit", "assets/image/ini.png"],
-  ["OpenVis", "https://github.com/JeevesGB/OpenVis", "assets/image/ovis.png"]
+  ["OpenVis", "https://github.com/JeevesGB/OpenVis", "assets/image/ovis.png"],
+  ["JDM Archive", "archive/archive-index.html", "assets/image/jdm.png"]
 ];
 
 
