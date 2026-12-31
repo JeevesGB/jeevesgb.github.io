@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XYFinder</title>
-    <link rel="stylesheet" href="../assets/css/jgb.css">
+    <link rel="stylesheet" href="../../assets/css/jgb.css">
     <style>
         .hidden { display: none !important; }
 
@@ -40,9 +40,128 @@
             display: block;
             width: 61px;
             height: 48px;
-            object-fit: contain; /* use cover if you want edge-to-edge crop */
+            object-fit: contain;
         }
 
+        /* Missing GCE / Win98 utility classes used by XYFinder */
+        .gce-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .gce-title-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .gce-h1 {
+            margin: 0;
+            font-family: var(--font-ui);
+            font-size: 1.125rem;
+            color: var(--text);
+        }
+
+        .gce-subtitle {
+            margin: 2px 0 0;
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .gce-code-pill {
+            padding: 1px 6px;
+            background: var(--surface-2);
+            border: 1px inset #ffffff;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+
+        .gce-actions,
+        .gce-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .gce-file-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 12px;
+            background: var(--surface);
+            color: var(--text);
+            border: 2px solid;
+            border-color: #ffffff #404040 #404040 #ffffff;
+            box-shadow: 1px 1px 0 #000000;
+            font-family: var(--font-ui);
+            font-size: 0.8125rem;
+            cursor: pointer;
+        }
+
+        .gce-btn-primary {
+            font-weight: bold;
+            background: var(--surface-2);
+        }
+
+        .gce-btn-danger {
+            background: #cc0000;
+            color: #ffffff;
+            border-color: #ff8888 #400000 #400000 #ff8888;
+        }
+
+        .gce-table-wrap {
+            overflow: auto;
+            background: #ffffff;
+            border: 2px inset #ffffff;
+        }
+
+        .gce-table {
+            width: 100%;
+            border-collapse: collapse;
+            box-shadow: none;
+            border: 0;
+        }
+
+        .gce-table th,
+        .gce-table td {
+            padding: 4px 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .gce-center-col {
+            text-align: center;
+        }
+
+        .gce-toast-stack {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .gce-toast {
+            padding: 6px 10px;
+            background: var(--win-cream);
+            color: #000000;
+            border: 2px outset #ffffff;
+            box-shadow: 2px 2px 0 #000000;
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+        }
+
+        .gce-toast--error {
+            background: #ffcccc;
+            color: #660000;
+        }
 
         .xy-workspace {
             display: grid;
@@ -837,11 +956,8 @@
             els.cursorTooltip.textContent = state.displayMode === 'px'
                 ? `${c.natX}, ${c.natY}`
                 : `${c.xPct.toFixed(1)}%, ${c.yPct.toFixed(1)}%`;
-
-            const offsetX = c.relX > els.mainCanvas.width - 90 ? -80 : 12;
-            const offsetY = c.relY < 28 ? 14 : -24;
-            els.cursorTooltip.style.left = `${c.relX + offsetX}px`;
-            els.cursorTooltip.style.top = `${c.relY + offsetY}px`;
+            els.cursorTooltip.style.left = `${Math.min(els.mainCanvas.width - 80, c.relX + 10)}px`;
+            els.cursorTooltip.style.top = `${Math.max(0, c.relY - 22)}px`;
         });
 
         els.canvasStage.addEventListener('mouseleave', () => {
@@ -853,7 +969,7 @@
         els.canvasStage.addEventListener('click', (e) => {
             if (!state.image || state.panMode || state.spaceDown) return;
             const c = getCanvasCoords(e);
-            state.pins.push({
+            const pin = {
                 id: state.nextPinId++,
                 x: c.natX,
                 y: c.natY,
@@ -861,26 +977,22 @@
                 yPct: c.yPct,
                 hex: c.hex,
                 rgb: c.rgb
-            });
+            };
+            state.pins.push(pin);
             renderPinsOverlay();
             renderPinsTable();
+            showToast(`Pinned #${pin.id} at (${pin.x}, ${pin.y})`);
         });
 
         els.viewport.addEventListener('wheel', (e) => {
             if (!state.image) return;
-            if (e.ctrlKey || e.metaKey || !state.panMode) {
-                e.preventDefault();
-                adjustZoom(e.deltaY < 0 ? 1.15 : 0.87);
-            }
+            e.preventDefault();
+            adjustZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
         }, { passive: false });
 
         els.toggleCrosshairBtn.addEventListener('click', () => {
             state.showCrosshair = !state.showCrosshair;
             els.toggleCrosshairBtn.classList.toggle('btn-active', state.showCrosshair);
-            if (!state.showCrosshair) {
-                els.crosshairX.classList.add('hidden');
-                els.crosshairY.classList.add('hidden');
-            }
         });
 
         els.togglePanBtn.addEventListener('click', () => {
@@ -894,36 +1006,36 @@
             renderPinsTable();
         });
 
-        els.zoomInBtn.addEventListener('click', () => adjustZoom(1.25));
         els.zoomOutBtn.addEventListener('click', () => adjustZoom(0.8));
+        els.zoomInBtn.addEventListener('click', () => adjustZoom(1.25));
         els.fitBtn.addEventListener('click', fitImageToScreen);
 
         els.clearPinsBtn.addEventListener('click', () => {
             state.pins = [];
-            state.nextPinId = 1;
             renderPinsOverlay();
             renderPinsTable();
             showToast('Cleared all pins');
         });
 
         els.copyCsvBtn.addEventListener('click', () => {
-            const header = 'ID,X,Y,X%,Y%,HEX,RGB';
-            const rows = state.pins.map(p => `${p.id},${p.x},${p.y},${p.xPct.toFixed(2)}%,${p.yPct.toFixed(2)}%,${p.hex},"${p.rgb}"`);
-            copyToClipboard([header, ...rows].join('\n'), 'Copied CSV!');
+            const rows = ['id,x,y,x_pct,y_pct,hex,rgb'];
+            state.pins.forEach(p => {
+                rows.push(`${p.id},${p.x},${p.y},${p.xPct.toFixed(2)},${p.yPct.toFixed(2)},${p.hex},"${p.rgb}"`);
+            });
+            copyToClipboard(rows.join('\n'), 'Copied CSV');
         });
 
         els.copyJsonBtn.addEventListener('click', () => {
             const data = state.pins.map(p => ({
-                id: p.id, x: p.x, y: p.y,
-                xPercent: Number(p.xPct.toFixed(2)),
-                yPercent: Number(p.yPct.toFixed(2)),
-                hex: p.hex, rgb: p.rgb
+                id: p.id,
+                x: p.x,
+                y: p.y,
+                xPct: Number(p.xPct.toFixed(2)),
+                yPct: Number(p.yPct.toFixed(2)),
+                hex: p.hex,
+                rgb: p.rgb
             }));
-            copyToClipboard(JSON.stringify(data, null, 2), 'Copied JSON!');
-        });
-
-        window.addEventListener('resize', () => {
-            if (state.image) renderPinsOverlay();
+            copyToClipboard(JSON.stringify(data, null, 2), 'Copied JSON');
         });
     </script>
 </body>
