@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Juiced 2 save editor</title>
+<style>
+:root{--bg:#171033;--panel:#241a4d;--ink:#f4efff;--dim:#b3a6dc;--line:#4b3b8a;--hot:#ff7a1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",sans-serif}
+main{max-width:34rem;margin:0 auto;padding:2rem 1rem}
+h1{font-style:italic;font-size:2rem;margin:0 0 1rem;border-bottom:4px solid var(--hot)}
+#drop{display:block;border:2px dashed var(--line);padding:1.5rem;text-align:center;cursor:pointer}
+#drop.over,#drop:focus-within{border-color:var(--hot)}
+#drop input{position:absolute;opacity:0;width:1px}
+#editor{margin-top:1.5rem;background:var(--panel);padding:1.25rem;border-left:4px solid var(--hot)}
+header{display:flex;gap:1rem;align-items:center}header img{width:80px;height:80px}
+label{display:block;margin-top:1rem;color:var(--dim)}
+input[type=text],input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:.5rem;font:inherit}
+#cash{font-size:2.5rem;font-style:italic;font-weight:bold;font-variant-numeric:tabular-nums}
+button{margin-top:1.25rem;background:var(--hot);color:#1b0d00;border:0;padding:.7rem 1.2rem;font:bold 1rem "Trebuchet MS",sans-serif;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink)}p{color:var(--dim)}#msg{color:var(--ink);min-height:1.5em}
+</style></head><body><main>
+<h1>Juiced 2 save editor</h1>
+<label id="drop">Choose a .jgsf save, or drop it here<input id="file" type="file" accept=".jgsf"></label>
+<p id="msg" role="status"></p>
+<section id="editor" hidden>
+<header><img id="thumb" alt="Save thumbnail"><div><strong id="who"></strong><br><span id="info"></span></div></header>
+<label for="cash">Cash</label><input id="cash" type="number" min="0" max="999999999" step="1">
+<label for="name">Save title</label><input id="name" type="text" maxlength="31">
+<button id="save">Download edited save</button>
+<p>Keep a copy of your original save before replacing it.</p>
+</section></main>
+<script>
+const BODY=2529568,CASH=61633,NAME=2088;
+function bodyAt(b){const v=new DataView(b.buffer);return v.getUint32(8,true)+v.getUint32(12,true)+v.getUint32(20,true)}
+let data,origName,fileName;
+const $=id=>document.getElementById(id);
+function checksum(b){const v=new DataView(b.buffer,b.byteOffset,b.byteLength);let s=0;
+  for(let i=0;i+4<=b.length-4;i+=4)s=(s+v.getUint32(i,true))>>>0;return s}
+function readStr(b,o){return new TextDecoder('utf-16le').decode(b.subarray(o,o+2048)).split('\0')[0]}
+function parse(b){
+  if(String.fromCharCode(...b.subarray(0,4))!=='RGMH'||readStr(b,40)!=='Juiced2_HIN')
+    throw Error('This isn’t a Juiced 2 PC save the editor recognises.');
+  const v=new DataView(b.buffer);
+  if(b.length-bodyAt(b)!==BODY)throw Error('This save has an unexpected size.');
+  if(v.getUint32(b.length-4,true)!==checksum(b))throw Error('The checksum doesn’t match, so this save may be damaged. Try another copy.');
+  return {cash:v.getUint32(bodyAt(b)+CASH,true),name:readStr(b,NAME),level:readStr(b,4136),
+    thumb:b.slice(8232+v.getUint32(12,true),8232+v.getUint32(12,true)+v.getUint32(20,true))}}
+function build(src,cash,name){
+  const b=src.slice(),v=new DataView(b.buffer);
+  v.setUint32(bodyAt(b)+CASH,cash,true);
+  if(name!==readStr(src,NAME)){b.fill(0,NAME,NAME+2048);for(let i=0;i<name.length;i++)v.setUint16(NAME+i*2,name.charCodeAt(i),true)}
+  v.setUint32(b.length-4,checksum(b),true);return b}
+async function load(f){
+  if(!f)return;$('editor').hidden=true;
+  try{const b=new Uint8Array(await f.arrayBuffer()),s=parse(b);
+    data=b;origName=s.name;fileName=f.name;
+    $('cash').value=s.cash;$('name').value=s.name;$('who').textContent=f.name;
+    $('info').textContent=s.level+', cash '+s.cash.toLocaleString();
+    $('thumb').src=URL.createObjectURL(new Blob([s.thumb],{type:'image/jpeg'}));
+    $('editor').hidden=false;$('msg').textContent='Save loaded. Checksum is valid.'}
+  catch(e){$('msg').textContent=e.message}}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+const d=$('drop');
+d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');load(e.dataTransfer.files[0])};
+$('save').onclick=()=>{
+  const c=Number($('cash').value),n=$('name').value.trim();
+  if($('cash').value===''||!Number.isInteger(c)||c<0||c>999999999){$('msg').textContent='Enter cash as a whole number from 0 to 999,999,999.';return}
+  if(!n){$('msg').textContent='Enter a save title.';return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([build(data,c,n)]));a.download=fileName;a.click();
+  $('msg').textContent='Downloaded '+fileName+' with cash set to '+c.toLocaleString()+'.'};
+</script></body></html>

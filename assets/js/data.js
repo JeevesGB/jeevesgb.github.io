@@ -9,11 +9,12 @@ const projects=[
   ["GT2 Concept", "pages/gt2c/info.html", "pages/gt2c/images/gt2clogo.png"],
   ["Option Tuning", "pages/option/option.html", "pages/option/img/1/logo.png"],
   ["Totenkopf", "pages/totenkopf/toten.html", "pages/totenkopf/img/logo.png"],
-  ["JFS Editor","https://jeevesgb.itch.io/jfs-editor", "assets/image/jfs.png"],
-  ["J2OBJ", "https://jeevesgb.itch.io/j2obj", "assets/image/j2obj.png"],
+  //["JFS Editor","https://jeevesgb.itch.io/jfs-editor", "assets/image/jfs.png"],
+  //["J2OBJ", "https://jeevesgb.itch.io/j2obj", "assets/image/j2obj.png"],
   ["iniEdit", "https://github.com/JeevesGB/iniEdit", "assets/image/ini.png"],
   ["OpenVis", "https://github.com/JeevesGB/OpenVis", "assets/image/ovis.png"],
-  ["JDM Archive", "archive/archive-index.html", "assets/image/jdm.png"]
+  ["JDM Archive", "archive/archive-index.html", "assets/image/jdm.png"],
+  ["Juiced Modding", "pages/juiced1-2/jtools.html", "pages/juiced1-2/jmod.png"]
 ];
 
 
