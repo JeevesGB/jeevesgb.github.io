@@ -7,8 +7,8 @@ body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #0b5f5f url("../image/mainbg.png") center / contain no-repeat;
-  font: 12px Tahoma,"MS Sans Serif",sans-serif;
+  background: #0b5f5f url("../image/mainbg.png") center / cover no-repeat;
+  font: 12px Tahoma, "MS Sans Serif", sans-serif;
   color: #000;
 }
 
@@ -16,16 +16,16 @@ body {
   display: flex;
   flex-flow: column wrap;
   align-content: flex-start;
-  height: calc(100% - 30px);
-  padding: 8px;
-  gap: 6px;
+  height: calc(100% - 80px);
+  padding: 10px;
+  gap: 10px;
   overflow: auto;
 }
 
 .icon {
-  width: 84px;
+  width: 94px;
   text-align: center;
-  color: #fff;
+  color: #000000;
   text-decoration: none;
   padding: 4px;
 }
@@ -40,8 +40,8 @@ body {
 
 .icon:hover span,
 .icon:focus span {
-  background: #000080;
-  outline: 1px dotted #fff;
+  background: #ffffff71;
+  outline: 1px solid #fff;
 }
 
 .raised,
@@ -51,19 +51,22 @@ body {
 button {
   background: #c0c0c0;
   border: 2px solid;
-  border-color: #fff #000 #000 #fff;
+  border-color: #ffffff #000 #000 #ffffff;
   box-shadow: inset -1px -1px #808080;
+  text-align: center;
 }
 
 button {
   font: inherit;
   padding: 3px 8px;
   cursor: pointer;
+  text-align: center;
 }
 
 button:active,
 button.on {
   border-color: #000 #fff #fff #000;
+  text-align: center;
 }
 
 .win {
@@ -71,8 +74,8 @@ button.on {
   display: flex;
   flex-direction: column;
   padding: 2px;
-  width: min(720px,96vw);
-  height: min(500px,80vh);
+  width: min(720px, 96vw);
+  height: min(500px, 80vh);
   resize: both;
   overflow: hidden;
 }
@@ -81,8 +84,8 @@ button.on {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(90deg,#000080,#1084d0);
-  color: #fff;
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #ffffff;
   font-weight: bold;
   padding: 2px 3px;
   cursor: move;
@@ -92,13 +95,14 @@ button.on {
 .title button {
   padding: 0 5px;
   margin-left: 2px;
+  text-align: center;
 }
 
 .win iframe,
 .win .body {
   flex: 1;
   border: 0;
-  background: #fff;
+  background: #ffffff;
   margin-top: 2px;
   width: 100%;
 }
@@ -163,7 +167,7 @@ button.on {
 }
 
 [hidden] {
-  display: none!important;
+  display: none !important;
 }
 
 #socials {
