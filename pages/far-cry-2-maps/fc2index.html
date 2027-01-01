@@ -3,47 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Far Cry 2 Multiplayer Maps — JeevesGB</title>
+  <title>Far Cry 2 Multiplayer Maps</title>
   <link rel="stylesheet" href="../../assets/css/jgb.css">
+  <style>
+    .detail-page .map-header { text-align: center; margin-bottom: 1rem; }
+    .detail-page .map-header img { width: min(180px, 50%); margin: 0 auto; }
+    .detail-page .map-header .title { margin: .5rem 0 0; }
+
+    .detail-page .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 1rem;
+      padding: .75rem;
+      background: #fff;
+      border: 2px inset #fff;
+    }
+    .detail-page .map-grid a {
+      display: block;
+      padding: 4px;
+      color: #000;
+      text-align: center;
+      text-decoration: none;
+      border: 2px solid transparent;
+    }
+    .detail-page .map-grid img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      margin-bottom: .35rem;
+    }
+    .detail-page .map-grid a:hover,
+    .detail-page .map-grid a:focus-visible {
+      background: #000080;
+      color: #fff;
+      border: 2px dotted #fff;
+    }
+  </style>
 </head>
 <body>
   <main class="page detail-page">
 
-    <header style="text-align: center; margin-bottom: 1.5rem;">
-      <img src="img/fc2log.png" alt="Far Cry 2" class="logo" style="max-width: 280px; margin-bottom: 1rem;">
+    <header class="map-header">
+      <img src="img/fc2log.png" alt="" class="logo">
       <h1 class="title">Far Cry 2 Multiplayer Maps</h1>
     </header>
 
     <section class="bento">
       <div class="panel" style="grid-column: span 12;">
-        <p class="title title-left"><strong>Maps</strong></p>
+        <h2 class="title title-left">Maps</h2>
 
-        <div class="card-strip" style="overflow: visible; flex-wrap: wrap; justify-content: flex-start; gap: 1rem;">
-
-          <a href="town.html" class="archive-card">
-            <img src="img/town/town1.png" alt="Jungle Town" style="width: 160px;">
-          </a>
-
-          <a href="shipment.html" class="archive-card">
-            <img src="img/ship/ship3.jpg" alt="Shipment" style="width: 160px;">
-          </a>
-
-          <a href="beached.html" class="archive-card">
-            <img src="img/beached/bea1.png" alt="Beached" style="width: 160px;">
-          </a>
-
-          <a href="forgisle.html" class="archive-card">
-            <img src="img/forgisle/isle1.png" alt="Forgotten Isle" style="width: 160px;">
-          </a>
-
-          <a href="beach-assault-1.html" class="archive-card">
-            <img src="img/beach1/beach1.jpg" alt="Beach Assault 1" style="width: 160px;">
-          </a>
-
-          <a href="dcove.html" class="archive-card">
-            <img src="img/cove/cove1.jpg" alt="Diamond Cove" style="width: 160px;">
-          </a>
-
+        <div class="map-grid">
+          <a href="town.html"><img src="img/town/town1.png" alt="">Jungle Town</a>
+          <a href="shipment.html"><img src="img/ship/ship3.jpg" alt="">Shipment</a>
+          <a href="beached.html"><img src="img/beached/bea1.png" alt="">Beached</a>
+          <a href="forgisle.html"><img src="img/forgisle/isle1.png" alt="">Forgotten Isle</a>
+          <a href="beach-assault-1.html"><img src="img/beach1/beach1.jpg" alt="">Beach Assault 1</a>
+          <a href="dcove.html"><img src="img/cove/cove1.jpg" alt="">Diamond Cove</a>
         </div>
       </div>
     </section>
@@ -54,14 +70,5 @@
     © 2026 JeevesGB<br>
     All rights reserved.
   </footer>
-
-  <script>
-    const bg = document.querySelector('.parallax-bg');
-    if (bg) {
-      window.addEventListener('scroll', function () {
-        bg.style.backgroundPosition = 'center ' + (window.pageYOffset * -0.15) + 'px';
-      }, { passive: true });
-    }
-  </script>
 </body>
 </html>

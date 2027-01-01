@@ -17,6 +17,7 @@ function openWindow(name, url, html) {
       <span>${name}</span>
       <span>
         <button class="minimise" aria-label="Minimise">_</button>
+        <button class="maximise" aria-label="Maximise">□</button>
         <button class="close" aria-label="Close">✕</button>
       </span>
     </div>
@@ -38,6 +39,17 @@ function openWindow(name, url, html) {
     event.stopPropagation(); // otherwise the window refocuses itself
     win.hidden = true;
     task.classList.remove('on');
+  };
+
+  const maximise = win.querySelector('.maximise');
+  const toggleMaximise = () => {
+    const isMax = win.classList.toggle('maximised');
+    maximise.textContent = isMax ? '❐' : '□';
+    maximise.setAttribute('aria-label', isMax ? 'Restore' : 'Maximise');
+  };
+  maximise.onclick = toggleMaximise;
+  win.querySelector('.title').ondblclick = (event) => {
+    if (!event.target.closest('button')) toggleMaximise();
   };
 
   win.querySelector('.close').onclick = () => {
@@ -63,7 +75,7 @@ function focusWindow(win, task) {
 
 function makeDraggable(win, handle) {
   handle.onpointerdown = (event) => {
-    if (event.target.closest('button')) return;
+    if (event.target.closest('button') || win.classList.contains('maximised')) return;
 
     const offsetX = event.clientX - win.offsetLeft;
     const offsetY = event.clientY - win.offsetTop;
