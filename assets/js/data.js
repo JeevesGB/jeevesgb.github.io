@@ -14,7 +14,8 @@ const projects=[
   ["iniEdit", "https://github.com/JeevesGB/iniEdit", "assets/image/ini.png"],
   ["OpenVis", "https://github.com/JeevesGB/OpenVis", "assets/image/ovis.png"],
   ["JDM Archive", "archive/archive-index.html", "assets/image/jdm.png"],
-  ["Juiced Modding", "pages/juiced1-2/jtools.html", "pages/juiced1-2/jmod.png"]
+  ["Juiced Modding", "pages/juiced1-2/jtools.html", "pages/juiced1-2/jmod.png"],
+  ["Far Cry 2 MP Maps", "pages/far-cry-2-maps/fc2index.html", "pages/far-cry-2-maps/img/fc2log.png"]
 ];
 
 
