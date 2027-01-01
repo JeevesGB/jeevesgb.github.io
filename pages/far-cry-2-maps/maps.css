@@ -1,0 +1,40 @@
+.detail-page .map-header { text-align: center; margin-bottom: 1rem; }
+.detail-page .map-header img { width: min(180px, 50%); margin: 0 auto; }
+.detail-page .map-header .title { margin: .5rem 0 0; }
+
+.detail-page .map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+  padding: .75rem;
+  background: #fff;
+  border: 2px inset #fff;
+}
+.detail-page .map-grid a {
+  display: block;
+  padding: 4px;
+  color: #000;
+  text-align: center;
+  text-decoration: none;
+  border: 2px solid transparent;
+}
+.detail-page .map-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  margin-bottom: .35rem;
+}
+.detail-page .map-grid a:hover,
+.detail-page .map-grid a:focus-visible {
+  background: #000080;
+  color: #fff;
+  border: 2px dotted #fff;
+}
+
+/* Map pages */
+.detail-page .panel { margin-bottom: 1rem; }
+.map-info dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+.map-info dt { font-weight: bold; }
+.map-info dd { margin: 0; }
+.detail-page .patreon-btn:hover { background: #d4d0c8; }
